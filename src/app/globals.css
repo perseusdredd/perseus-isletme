@@ -24,3 +24,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.mk-root { background: #fbf6ec; font-family: var(--font-geist-sans), system-ui, sans-serif; }
+.mk-root summary::-webkit-details-marker { display: none; }
+html { scroll-behavior: smooth; }
