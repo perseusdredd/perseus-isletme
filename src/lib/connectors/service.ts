@@ -29,7 +29,15 @@ export async function ingestMessage(businessId: string, channelId: string, m: Ex
   } else {
     await db.conversation.update({ where: { id: conv.id }, data: { lastMessageAt: at } });
   }
-  return db.message.create({
+  const msg = await db.message.create({
     data: { conversationId: conv.id, direction: "INBOUND", status: "RECEIVED", body: m.body, rating: m.rating, createdAt: at },
   });
+  // Ajan: taslak/gorev olustur. Hata mesaj kaydini bozmasin.
+  try {
+    const { processInbound } = await import("@/lib/agent/process");
+    await processInbound(msg.id);
+  } catch (e) {
+    console.error("[agent] processInbound hatasi:", e instanceof Error ? e.message : e);
+  }
+  return msg;
 }

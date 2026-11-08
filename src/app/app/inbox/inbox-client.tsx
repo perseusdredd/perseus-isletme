@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DraftPanel, type TaskInfo } from "./draft-panel";
 
 type Conv = {
   id: string;
@@ -63,6 +64,7 @@ export function InboxClient() {
   const [loaded, setLoaded] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [task, setTask] = useState<TaskInfo | null>(null);
   const [seen, setSeen] = useState<Record<string, string>>(() => (typeof window === "undefined" ? {} : loadSeen()));
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -92,6 +94,8 @@ export function InboxClient() {
           setDetail(await d.json());
           markSeen(id);
         }
+        const t = await fetch(`/api/inbox/tasks?conversationId=${encodeURIComponent(id)}`, { cache: "no-store" });
+        if (t.ok && activeRef.current === id) setTask((await t.json()).task ?? null);
       }
     } catch {
       /* ag hatasi: sonraki turda tekrar dener */
@@ -118,6 +122,7 @@ export function InboxClient() {
   const open = (id: string) => {
     setActiveId(id);
     setDetail(null);
+    setTask(null);
     setError(null);
     markSeen(id);
     activeRef.current = id;
@@ -147,6 +152,12 @@ export function InboxClient() {
     } finally {
       setSending(false);
     }
+  }
+
+  function onDecided(r: { action: "approve" | "reject"; sent: boolean; body: string }) {
+    // Seviye 1: ajan gondermez, metin yanit kutusuna alinir
+    if (r.action === "approve" && !r.sent) setText(r.body);
+    refresh();
   }
 
   async function fake() {
@@ -237,6 +248,9 @@ export function InboxClient() {
                 })}
                 <div ref={endRef} />
               </div>
+              <div className="max-h-[45%] shrink-0 overflow-y-auto border-t border-neutral-200 bg-white p-3 lg:hidden">
+                <DraftPanel task={task} onDecided={onDecided} />
+              </div>
               <form onSubmit={send} className="border-t border-neutral-200 p-2">
                 {error && <p className="mb-1 text-xs text-red-600">{error}</p>}
                 <div className="flex gap-2">
@@ -259,13 +273,16 @@ export function InboxClient() {
           )}
         </section>
 
-        {/* Sag: ajan taslak paneli (yer tutucu) */}
+        {/* Sag: ajan taslak paneli */}
         <aside className="hidden min-h-0 overflow-y-auto border-l border-neutral-200 p-4 lg:block">
-          <h2 className="text-sm font-semibold">Ajan taslagi</h2>
-          <p className="mt-2 text-sm text-neutral-500">
-            Ajan bu konusma icin taslak hazirladiginda burada gorunecek. Seviyeye gore oneri veya onay bekleyen taslak sunulur.
-          </p>
-          <div className="mt-4 rounded-md border border-dashed border-neutral-300 p-3 text-xs text-neutral-400">Yakinda</div>
+          {activeId ? (
+            <DraftPanel task={task} onDecided={onDecided} />
+          ) : (
+            <>
+              <h2 className="text-sm font-semibold">Ajan taslagi</h2>
+              <p className="mt-2 text-sm text-neutral-500">Bir konusma secin; ajanin hazirladigi taslak burada gorunur.</p>
+            </>
+          )}
         </aside>
       </div>
     </div>
