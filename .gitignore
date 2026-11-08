@@ -49,3 +49,4 @@ src/generated/
 .next-start.log
 
 !.env.example
+/shots
