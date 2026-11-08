@@ -88,6 +88,10 @@ model Channel {
   type          ChannelType
   label         String
   externalId    String?
+  accountName   String?
+  accessToken   String?
+  refreshToken  String?
+  tokenExpiresAt DateTime?
   active        Boolean     @default(true)
   createdAt     DateTime    @default(now())
   conversations Conversation[]

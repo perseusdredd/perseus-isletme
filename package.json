@@ -10,7 +10,7 @@
     "db:local": "node scripts/dev-db.mjs",
     "db:migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
-    "test": "tsx --test src/lib/apprenticeship.test.ts"
+    "test": "tsx --test src/lib/apprenticeship.test.ts src/lib/connectors/connectors.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

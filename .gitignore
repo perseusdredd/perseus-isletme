@@ -47,3 +47,5 @@ next-env.d.ts
 .pg.log
 src/generated/
 .next-start.log
+
+!.env.example

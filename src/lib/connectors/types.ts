@@ -25,7 +25,7 @@ export interface Connector {
   /** Giden mesaji kanala yollar. */
   sendMessage(
     channel: ChannelRef,
-    conv: { externalId: string | null },
+    conv: { id?: string; externalId: string | null },
     body: string,
   ): Promise<{ ok: boolean; externalId?: string; error?: string }>;
   /** Webhook govdesini ortak mesaj formatina cevirir. */

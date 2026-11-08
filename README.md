@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Perseus
 
-## Getting Started
+Yerel esnaf icin yapay zeka destekli yorum, mesaj ve sosyal medya yonetimi. Next.js (App Router) + Prisma + Postgres + Auth.js + Tailwind.
 
-First, run the development server:
+## Kurulum
 
 ```bash
+npm install
+cp .env.example .env      # degerleri doldurun
+npm run db:local          # yerel Postgres (veya Neon DATABASE_URL)
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Hicbir dis anahtar zorunlu degildir. `ANTHROPIC_API_KEY` yoksa ajan sahte yanit uretir; Instagram/Google anahtarlari yoksa kanallar mock modda calisir.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Kanallar
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Mimari: `Channel -> Conversation -> Message`. Ajan kanali bilmez; her kanal `src/lib/connectors/` altindaki bir baglayicidir (`mock`, `instagram`, `google`).
 
-## Learn More
+Ayarlar > "Kanallari bagla" bolumunde her kanalin durumu (Bagli / Bagli degil) gorunur. Uygulama anahtari yoksa "Mock modda" uyarisi cikar ve kanal demo olarak acilabilir.
 
-To learn more about Next.js, take a look at the following resources:
+| Ortam degiskeni | Anlami |
+| --- | --- |
+| `APP_URL` | Disaridan erisilen adres, OAuth donus adresleri bundan uretilir |
+| `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` | Meta uygulamasi |
+| `INSTAGRAM_VERIFY_TOKEN` | Webhook dogrulama jetonu (bos ise `WEBHOOK_SECRET`) |
+| `GOOGLE_BUSINESS_CLIENT_ID`, `GOOGLE_BUSINESS_CLIENT_SECRET` | Google OAuth istemcisi |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Adresler:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Instagram OAuth donusu: `{APP_URL}/api/connect/instagram/callback`
+- Google OAuth donusu: `{APP_URL}/api/connect/google/callback`
+- Instagram webhook: `{APP_URL}/api/webhooks/instagram` (GET `hub.challenge` dogrulamasi, POST `X-Hub-Signature-256` imza kontrolu)
 
-## Deploy on Vercel
+Instagram kurali: bir konusmaya, kullanicinin son mesajindan sonra 24 saat icinde yanit verilebilir. Sure dolduysa gonderim reddedilir ve ajan hata olarak kaydeder.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Meta (Instagram) app review adimlari
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. developers.facebook.com > Uygulama olustur > tur "Business". Instagram urununu ekleyin ("Instagram API with Instagram Login").
+2. Isletme Instagram hesabi Professional (Business veya Creator) olmali. Test icin hesabi uygulamada "Instagram Testers" olarak ekleyin; app review olmadan yalnizca rolu olan kullanicilar calisir.
+3. Uygulama ayarlarindan `INSTAGRAM_APP_ID` ve `INSTAGRAM_APP_SECRET` degerlerini alin.
+4. "OAuth redirect URI" alanina `{APP_URL}/api/connect/instagram/callback` ekleyin.
+5. Webhooks: callback URL `{APP_URL}/api/webhooks/instagram`, verify token `INSTAGRAM_VERIFY_TOKEN`; `messages` alanina abone olun.
+6. Business Verification: Business Manager > Guvenlik merkezi'nde isletme dogrulamasini tamamlayin (vergi levhasi, ticaret sicil vb.).
+7. App Review > izin isteyin: `instagram_business_basic`, `instagram_business_manage_messages`. Her izin icin kullanimi gosteren ekran kaydi (OAuth baglama, gelen mesaj, onayli yanit) ve aciklama yukleyin.
+8. Gizlilik politikasi adresi, veri silme adresi ve uygulama simgesi ekleyin; uygulamayi Live moda alin.
+9. Onaydan sonra baska isletmelerin hesaplari "Kanallari bagla" ile baglanabilir. Inceleme genelde birkac gun ile birkac hafta surer.
+
+## Google Business Profile API erisim basvurusu
+
+1. console.cloud.google.com'da proje olusturun.
+2. Business Profile API erisimi basvuru formunu doldurun (GBP API contact form). Onaylanana kadar kota 0'dir; onay sonrasi kota gelir. Basvuruda dogrulanmis bir Business Profile'iniz ve isletme web siteniz olmali.
+3. Onay gelince su API'leri etkinlestirin: My Business Account Management API, My Business Business Information API, Google My Business API (yorumlar `v4` ucu).
+4. OAuth izin ekrani: kullanici turu External, kapsam `https://www.googleapis.com/auth/business.manage`. Bu kapsam hassastir; uretim icin Google dogrulamasi gerekir (gizlilik politikasi, alan adi dogrulama, kullanim videosu).
+5. Kimlik bilgileri > OAuth istemci kimligi (Web uygulamasi). Yetkili yonlendirme adresi: `{APP_URL}/api/connect/google/callback`.
+6. Istemci kimligi ve sirrini `GOOGLE_BUSINESS_CLIENT_ID` / `GOOGLE_BUSINESS_CLIENT_SECRET` olarak ayarlayin.
+7. Dogrulama bitene kadar yalnizca "Test users" listesindeki hesaplar baglanabilir.
+
+Google yorumlari webhook ile gelmez; Ayarlar'daki "Yorumlari simdi cek" duzenli cagrilmali (Vercel Cron ile ayni islev eklenebilir). Yanitlanmis yorumlar ajana gonderilmez.
+
+## Guvenlik
+
+Gizli anahtarlar `.env` icinde kalir, repoya girmez. Kanal tokenlari veritabaninda saklanir; uretimde veritabani sifrelemesi veya alan duzeyinde sifreleme onerilir.
