@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ModuleType {
+  REVIEWS
+  SOCIAL
+  ADS
+}
+enum ChannelType {
+  MOCK
+  INSTAGRAM
+  GOOGLE
+}
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+enum MessageStatus {
+  RECEIVED
+  DRAFT
+  SENT
+  REJECTED
+}
+enum TaskStatus {
+  SUGGESTED
+  DRAFTED
+  PENDING_APPROVAL
+  DONE
+  FAILED
+}
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  business     Business?
+}
+
+model Business {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  category    String
+  city        String
+  description String?
+  tone        String   @default("samimi")
+  phone       String?
+  website     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  modules       Module[]
+  channels      Channel[]
+  conversations Conversation[]
+  tasks         AgentTask[]
+  reports       WeeklyReport[]
+}
+
+model Module {
+  id         String     @id @default(cuid())
+  businessId String
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  type       ModuleType
+  level      Int        @default(1)
+  maxLevel   Int        @default(4)
+  events     LevelEvent[]
+  tasks      AgentTask[]
+  @@unique([businessId, type])
+}
+
+model Channel {
+  id            String      @id @default(cuid())
+  businessId    String
+  business      Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  type          ChannelType
+  label         String
+  externalId    String?
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  conversations Conversation[]
+}
+
+model Conversation {
+  id           String   @id @default(cuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  channelId    String
+  channel      Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  externalId   String?
+  contactName  String
+  subject      String?
+  lastMessageAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  messages     Message[]
+  @@index([businessId, lastMessageAt])
+}
+
+model Message {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  direction      MessageDirection
+  status         MessageStatus    @default(RECEIVED)
+  body           String
+  rating         Int?
+  createdAt      DateTime         @default(now())
+  tasks          AgentTask[]
+  @@index([conversationId, createdAt])
+}
+
+model AgentTask {
+  id             String     @id @default(cuid())
+  businessId     String
+  business       Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  moduleId       String
+  module         Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  messageId      String?
+  message        Message?   @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  levelAtTime    Int
+  status         TaskStatus @default(SUGGESTED)
+  draft          String?
+  note           String?
+  createdAt      DateTime   @default(now())
+  approval       Approval?
+}
+
+model Approval {
+  id        String         @id @default(cuid())
+  taskId    String         @unique
+  task      AgentTask      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  status    ApprovalStatus @default(PENDING)
+  editedBody String?
+  decidedAt DateTime?
+  createdAt DateTime       @default(now())
+}
+
+model LevelEvent {
+  id        String   @id @default(cuid())
+  moduleId  String
+  module    Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  fromLevel Int
+  toLevel   Int
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+model WeeklyReport {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  weekStart  DateTime
+  summary    String
+  stats      Json
+  reviewedAt DateTime?
+  createdAt  DateTime @default(now())
+  @@unique([businessId, weekStart])
+}
