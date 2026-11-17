@@ -1,18 +1,18 @@
 import type { Connector, ExternalMessage } from "./types";
 
-const people = ["Ayse Y.", "Mehmet K.", "Zeynep A.", "Can D.", "Elif S.", "Burak T."];
+const people = ["Ayşe Y.", "Mehmet K.", "Zeynep A.", "Can D.", "Elif S.", "Burak T."];
 const reviews: { body: string; rating: number }[] = [
-  { body: "Cok guzel bir yer, personel ilgiliydi. Tesekkurler!", rating: 5 },
-  { body: "Urun taze ve lezzetliydi, tekrar gelirim.", rating: 5 },
-  { body: "Siparisim 40 dakika gec geldi, bekledim.", rating: 2 },
-  { body: "Fiyatlar biraz yuksek ama kalite iyi.", rating: 4 },
-  { body: "Hizmet berbatti, kimse ilgilenmedi.", rating: 1 },
+  { body: "Çok güzel bir yer, personel ilgiliydi. Teşekkürler!", rating: 5 },
+  { body: "Ürün taze ve lezzetliydi, tekrar gelirim.", rating: 5 },
+  { body: "Siparişim 40 dakika geç geldi, bekledim.", rating: 2 },
+  { body: "Fiyatlar biraz yüksek ama kalite iyi.", rating: 4 },
+  { body: "Hizmet berbattı, kimse ilgilenmedi.", rating: 1 },
 ];
 const dms = [
-  "Merhaba, bugun saat kaca kadar aciksiniz?",
-  "Pazar gunu rezervasyon yapabilir miyiz?",
+  "Merhaba, bugün saat kaça kadar açıksınız?",
+  "Pazar günü rezervasyon yapabilir miyiz?",
   "Fiyat listesini atabilir misiniz?",
-  "Kargo yapiyor musunuz?",
+  "Kargo yapıyor musunuz?",
 ];
 
 function pick<T>(a: T[]): T {
@@ -27,7 +27,7 @@ export function fakeMessage(kind: "GOOGLE" | "INSTAGRAM" | "MOCK" = "MOCK"): Ext
     return {
       externalConversationId: `mock-g-${name}`,
       contactName: name,
-      subject: `${r.rating} yildizli yorum`,
+      subject: `${r.rating} yıldızlı yorum`,
       body: r.body,
       rating: r.rating,
     };

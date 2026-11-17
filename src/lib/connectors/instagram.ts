@@ -26,7 +26,7 @@ export async function exchangeInstagramCode(
   code: string,
 ): Promise<{ ok: true; token: string; userId: string; expiresAt: Date; username?: string } | { ok: false; error: string }> {
   const { appId, appSecret } = instagramEnv();
-  if (!appId || !appSecret) return { ok: false, error: "Instagram uygulama anahtarlari yok" };
+  if (!appId || !appSecret) return { ok: false, error: "Instagram uygulama anahtarları yok" };
   try {
     const r = await fetch("https://api.instagram.com/oauth/access_token", {
       method: "POST",
@@ -40,7 +40,7 @@ export async function exchangeInstagramCode(
     });
     if (!r.ok) return { ok: false, error: `Instagram token ${r.status}` };
     const short = (await r.json()) as { access_token?: string; user_id?: string | number };
-    if (!short.access_token) return { ok: false, error: "Token alinamadi" };
+    if (!short.access_token) return { ok: false, error: "Token alınamadı" };
     const l = await fetch(
       `https://graph.instagram.com/access_token?${new URLSearchParams({
         grant_type: "ig_exchange_token",
@@ -61,7 +61,7 @@ export async function exchangeInstagramCode(
     }
     return { ok: true, token, userId, expiresAt, username };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Instagram baglanti hatasi" };
+    return { ok: false, error: e instanceof Error ? e.message : "Instagram bağlantı hatası" };
   }
 }
 
@@ -103,7 +103,7 @@ export const instagramConnector: Connector = {
         select: { createdAt: true },
       });
       if (!withinReplyWindow(last?.createdAt))
-        return { ok: false, error: "Instagram 24 saatlik yanit penceresi kapandi; yanit gonderilemez." };
+        return { ok: false, error: "Instagram 24 saatlik yanıt penceresi kapandı; yanıt gönderilemez." };
     }
     const row = await db.channel.findUnique({ where: { id: channel.id } });
     const token = row?.accessToken ?? instagramEnv().devToken;

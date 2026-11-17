@@ -13,7 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const b = await getBusiness();
   if (!b) return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
   const p = schema.safeParse(await req.json().catch(() => null));
-  if (!p.success) return NextResponse.json({ error: "Gecersiz istek" }, { status: 400 });
+  if (!p.success) return NextResponse.json({ error: "Geçersiz istek" }, { status: 400 });
   const { id } = await params;
   const r = await decideTask(b.id, id, p.data.action, p.data.body);
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });

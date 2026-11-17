@@ -32,9 +32,9 @@ export function LoginForm() {
   return (
     <form action={a} className="space-y-4">
       <Field label="E-posta" name="email" type="email" required />
-      <Field label="Sifre" name="password" type="password" required />
+      <Field label="Şifre" name="password" type="password" required />
       <Err s={s} />
-      <button className={btn} disabled={pending}>{pending ? "Giriliyor..." : "Giris yap"}</button>
+      <button className={btn} disabled={pending}>{pending ? "Giriliyor..." : "Giriş yap"}</button>
     </form>
   );
 }
@@ -45,9 +45,9 @@ export function RegisterForm() {
     <form action={a} className="space-y-4">
       <Field label="Ad soyad" name="name" required />
       <Field label="E-posta" name="email" type="email" required />
-      <Field label="Sifre (en az 8 karakter)" name="password" type="password" required />
+      <Field label="Şifre (en az 8 karakter)" name="password" type="password" required />
       <Err s={s} />
-      <button className={btn} disabled={pending}>{pending ? "Kaydediliyor..." : "Kayit ol"}</button>
+      <button className={btn} disabled={pending}>{pending ? "Kaydediliyor..." : "Kayıt ol"}</button>
     </form>
   );
 }
@@ -61,14 +61,14 @@ export function BusinessForm({ v = {} }: { v?: BusinessValues }) {
   const [s, a, pending] = useActionState(saveBusiness, undefined);
   return (
     <form action={a} className="space-y-4">
-      <Field label="Isletme adi" name="name" required defaultValue={v.name} />
+      <Field label="İşletme adı" name="name" required defaultValue={v.name} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Kategori (ornek: kafe, kuafor)" name="category" required defaultValue={v.category} />
-        <Field label="Sehir" name="city" required defaultValue={v.city} />
+        <Field label="Kategori (örnek: kafe, kuaför)" name="category" required defaultValue={v.category} />
+        <Field label="Şehir" name="city" required defaultValue={v.city} />
       </div>
-      <Field label="Isletme hakkinda" name="description" textarea defaultValue={v.description ?? ""} />
+      <Field label="İşletme hakkında" name="description" textarea defaultValue={v.description ?? ""} />
       <label className="block space-y-1">
-        <span className="text-sm font-medium text-neutral-700">Yanit tonu</span>
+        <span className="text-sm font-medium text-neutral-700">Yanıt tonu</span>
         <select name="tone" defaultValue={v.tone ?? "samimi"} className={input}>
           <option value="samimi">Samimi</option>
           <option value="resmi">Resmi</option>

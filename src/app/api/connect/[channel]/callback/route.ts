@@ -39,7 +39,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ channel:
     if (!r.ok) return back("hata");
     const found = await db.channel.findFirst({ where: { businessId: b.id, type: "GOOGLE" } });
     const data = {
-      label: r.locationTitle ? `Google: ${r.locationTitle}` : "Google Yorumlari",
+      label: r.locationTitle ? `Google: ${r.locationTitle}` : "Google Yorumları",
       externalId: r.location ?? null,
       accountName: r.locationTitle ?? null,
       accessToken: r.accessToken,

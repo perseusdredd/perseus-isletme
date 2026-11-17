@@ -36,13 +36,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ channel
 
   if (kind === "INSTAGRAM" && instagramEnv().appSecret) {
     if (!verifyMetaSignature(raw, req.headers.get("x-hub-signature-256")))
-      return NextResponse.json({ error: "Imza gecersiz" }, { status: 401 });
+      return NextResponse.json({ error: "İmza geçersiz" }, { status: 401 });
   } else {
     const secret = process.env.WEBHOOK_SECRET;
     if (secret && req.headers.get("x-webhook-secret") !== secret)
       return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
     if (!secret && process.env.NODE_ENV === "production")
-      return NextResponse.json({ error: "WEBHOOK_SECRET tanimli degil" }, { status: 503 });
+      return NextResponse.json({ error: "WEBHOOK_SECRET tanımlı değil" }, { status: 503 });
   }
 
   const connector = getConnector(kind);

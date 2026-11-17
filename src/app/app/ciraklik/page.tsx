@@ -38,7 +38,7 @@ export default async function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Ciraklik</h1>
+        <h1 className="text-2xl font-bold">Çıraklık</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Ajan her modulde Seviye 1 ile baslar. Onaylanan isler arttikca yukselmeyi siz onaylarsiniz; cok red veya hata olursa bir basamak otomatik duser.
         </p>
@@ -56,7 +56,7 @@ export default async function Page() {
                 {meta.demo && <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">Demo</span>}
               </div>
               {!mod ? (
-                <p className="mt-3 text-sm text-neutral-500">Modul henuz olusturulmadi.</p>
+                <p className="mt-3 text-sm text-neutral-500">Modül henüz oluşturulmadı.</p>
               ) : (
                 <>
                   <p className="mt-2 text-3xl font-bold text-indigo-700">
@@ -65,20 +65,20 @@ export default async function Page() {
                   </p>
                   <p className="text-sm text-neutral-600">{LEVEL_HINTS[mod.level]}</p>
 
-                  <ol className="mt-3 flex gap-1" aria-label="Seviye cubugu">
+                  <ol className="mt-3 flex gap-1" aria-label="Seviye çubuğu">
                     {[1, 2, 3, 4].map((l) => (
                       <li
                         key={l}
-                        title={l > max ? "Bu modulde kapali" : levelName(l)}
+                        title={l > max ? "Bu modülde kapalı" : levelName(l)}
                         className={`h-2 flex-1 rounded-full ${l > max ? "bg-neutral-100" : l <= mod.level ? "bg-indigo-600" : "bg-neutral-200"}`}
                       />
                     ))}
                   </ol>
-                  {max < 4 && <p className="mt-1 text-xs text-neutral-500">Bu modul en fazla Seviye {max} olabilir.</p>}
+                  {max < 4 && <p className="mt-1 text-xs text-neutral-500">Bu modül en fazla Seviye {max} olabilir.</p>}
 
                   {r && (
                     <p className="mt-3 text-sm text-neutral-700">
-                      Son {r.n} is: <b>{r.approved}</b> onay, <b>{r.rejected}</b> red, <b>{r.failed}</b> hata
+                      Son {r.n} iş: <b>{r.approved}</b> onay, <b>{r.rejected}</b> red, <b>{r.failed}</b> hata
                     </p>
                   )}
 
@@ -91,10 +91,10 @@ export default async function Page() {
                       </button>
                     </form>
                   ) : (
-                    status && <p className="mt-3 text-xs text-neutral-500">{status.decision.reason}{mod.level < max && ` (Yukselme icin en az ${MIN_PROMOTE} is ve yuksek onay orani gerekir.)`}</p>
+                    status && <p className="mt-3 text-xs text-neutral-500">{status.decision.reason}{mod.level < max && ` (Yükselme için en az ${MIN_PROMOTE} iş ve yüksek onay oranı gerekir.)`}</p>
                   )}
 
-                  <h3 className="mt-4 text-sm font-semibold">Zaman cizelgesi</h3>
+                  <h3 className="mt-4 text-sm font-semibold">Zaman çizelgesi</h3>
                   <ol className="mt-2 space-y-3 border-l-2 border-neutral-200 pl-4">
                     {[...mod.events].reverse().map((e) => {
                       const up = e.toLevel > e.fromLevel;
@@ -102,7 +102,7 @@ export default async function Page() {
                         <li key={e.id} className="relative text-sm">
                           <span className={`absolute -left-[1.4rem] top-1 h-3 w-3 rounded-full ${up ? "bg-green-600" : "bg-red-500"}`} />
                           <p className="font-medium">
-                            Seviye {e.fromLevel} &rarr; {e.toLevel} <span className="font-normal text-neutral-500">({up ? "yukseldi" : "dustu"})</span>
+                            Seviye {e.fromLevel} &rarr; {e.toLevel} <span className="font-normal text-neutral-500">({up ? "yükseldi" : "düştü"})</span>
                           </p>
                           <p className="text-xs text-neutral-500">{fmt(e.createdAt)}</p>
                           <p className="text-neutral-700">{e.reason}</p>
@@ -111,8 +111,8 @@ export default async function Page() {
                     })}
                     <li className="relative text-sm">
                       <span className="absolute -left-[1.4rem] top-1 h-3 w-3 rounded-full bg-neutral-400" />
-                      <p className="font-medium">Seviye 1 ile basladi</p>
-                      <p className="text-xs text-neutral-500">Her modul Izler seviyesinde baslar.</p>
+                      <p className="font-medium">Seviye 1 ile başladı</p>
+                      <p className="text-xs text-neutral-500">Her modül İzler seviyesinde başlar.</p>
                     </li>
                   </ol>
                 </>

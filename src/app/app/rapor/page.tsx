@@ -35,7 +35,7 @@ export default async function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Haftalik Rapor</h1>
+        <h1 className="text-2xl font-bold">Haftalık Rapor</h1>
         <p className="mt-1 text-sm text-neutral-600">
           {day(current.weekStart)} - {day(end)} &middot; {current.summary}
         </p>
@@ -43,28 +43,28 @@ export default async function Page() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Gelen mesaj" value={s.inbound} />
-        <Stat label="Hazirlanan taslak" value={s.drafts} />
+        <Stat label="Hazırlanan taslak" value={s.drafts} />
         <Stat label="Onaylanan" value={s.approved} />
         <Stat label="Reddedilen" value={s.rejected} />
         <Stat label="Otomatik giden" value={s.auto} />
-        <Stat label="Duzenlenerek onaylanan" value={s.edited} />
+        <Stat label="Düzenlenerek onaylanan" value={s.edited} />
         <Stat label="Hata" value={s.failed} />
         <Stat label="Ortalama puan" value={s.avgRating != null ? s.avgRating.toFixed(1) : "-"} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-lg border border-green-200 bg-green-50 p-4">
-          <h2 className="font-semibold text-green-900">Guclu yonler</h2>
+          <h2 className="font-semibold text-green-900">Güçlü yönler</h2>
           {s.strengths.length ? (
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-green-900">
               {s.strengths.map((x) => <li key={x}>{x}</li>)}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-green-900/70">Bu hafta icin henuz yeterli veri yok.</p>
+            <p className="mt-2 text-sm text-green-900/70">Bu hafta için henüz yeterli veri yok.</p>
           )}
         </section>
         <section className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <h2 className="font-semibold text-amber-900">Zayif yonler</h2>
+          <h2 className="font-semibold text-amber-900">Zayıf yönler</h2>
           {s.weaknesses.length ? (
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-900">
               {s.weaknesses.map((x) => <li key={x}>{x}</li>)}
@@ -76,7 +76,7 @@ export default async function Page() {
       </div>
 
       <section className="rounded-lg border border-neutral-200 bg-white p-4">
-        <h2 className="font-semibold">Puan dagilimi</h2>
+        <h2 className="font-semibold">Puan dağılımı</h2>
         <ul className="mt-3 space-y-1.5">
           {(["5", "4", "3", "2", "1"] as const).map((k) => (
             <li key={k} className="flex items-center gap-2 text-sm">
@@ -92,7 +92,7 @@ export default async function Page() {
 
       {s.levelChanges.length > 0 && (
         <section className="rounded-lg border border-neutral-200 bg-white p-4">
-          <h2 className="font-semibold">Bu hafta seviye degisiklikleri</h2>
+          <h2 className="font-semibold">Bu hafta seviye değişiklikleri</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {s.levelChanges.map((c) => (
               <li key={c.at + c.module}>
@@ -109,7 +109,7 @@ export default async function Page() {
         ) : (
           <>
             <p className="min-w-0 flex-1 text-sm text-neutral-700">
-              Raporu okuduysaniz denetlendi olarak isaretleyin. Seviye 4&apos;e gecis icin denetlenmis rapor gerekir.
+              Raporu okuduysanız denetlendi olarak işaretleyin. Seviye 4&apos;e geçiş için denetlenmiş rapor gerekir.
             </p>
             <form action={markReportReviewedAction}>
               <input type="hidden" name="reportId" value={current.id} />
@@ -121,11 +121,11 @@ export default async function Page() {
 
       {older.length > 0 && (
         <section>
-          <h2 className="font-semibold">Onceki haftalar</h2>
+          <h2 className="font-semibold">Önceki haftalar</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {older.map((r) => (
               <li key={r.id} className="rounded-md border border-neutral-200 bg-white px-3 py-2">
-                <b>{day(r.weekStart)}</b> haftasi: {r.summary} {r.reviewedAt ? "(denetlendi)" : ""}
+                <b>{day(r.weekStart)}</b> haftası: {r.summary} {r.reviewedAt ? "(denetlendi)" : ""}
               </li>
             ))}
           </ul>

@@ -41,7 +41,7 @@ export async function exchangeGoogleCode(
 > {
   try {
     const t = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirectUri("google") });
-    if (!t?.access_token) return { ok: false, error: "Google token alinamadi" };
+    if (!t?.access_token) return { ok: false, error: "Google token alınamadı" };
     const expiresAt = new Date(Date.now() + (t.expires_in ?? 3600) * 1000);
     const auth = { authorization: `Bearer ${t.access_token}` };
     let location: string | undefined;
@@ -65,7 +65,7 @@ export async function exchangeGoogleCode(
     }
     return { ok: true, accessToken: t.access_token, refreshToken: t.refresh_token, expiresAt, location, locationTitle };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Google baglanti hatasi" };
+    return { ok: false, error: e instanceof Error ? e.message : "Google bağlantı hatası" };
   }
 }
 
@@ -106,7 +106,7 @@ export async function fetchReviews(channelId: string): Promise<GReview[] | null>
   const r = await fetch(`https://mybusiness.googleapis.com/v4/${a.location}/reviews?pageSize=50&orderBy=updateTime%20desc`, {
     headers: { authorization: `Bearer ${a.token}` },
   });
-  if (!r.ok) throw new Error(`Google yorumlari ${r.status}`);
+  if (!r.ok) throw new Error(`Google yorumları ${r.status}`);
   return ((await r.json()) as { reviews?: GReview[] }).reviews ?? [];
 }
 
@@ -114,8 +114,8 @@ function toExternal(r: GReview): ExternalMessage {
   const rating = starMap[r.starRating ?? ""];
   return {
     externalConversationId: r.reviewId,
-    contactName: r.reviewer?.displayName ?? "Google kullanicisi",
-    subject: rating ? `${rating} yildizli yorum` : "Google yorumu",
+    contactName: r.reviewer?.displayName ?? "Google kullanıcısı",
+    subject: rating ? `${rating} yıldızlı yorum` : "Google yorumu",
     body: r.comment ?? "(yorum metni yok)",
     rating,
     at: r.createTime ? new Date(r.createTime) : undefined,
@@ -146,7 +146,7 @@ export const googleConnector: Connector = {
         headers: { "content-type": "application/json", authorization: `Bearer ${a.token}` },
         body: JSON.stringify({ comment: body }),
       });
-      if (!r.ok) return { ok: false, error: `Google yanit ${r.status}` };
+      if (!r.ok) return { ok: false, error: `Google yanıt ${r.status}` };
       return { ok: true, externalId: `g-reply-${conv.externalId}` };
     } catch (e) {
       return { ok: false, error: String(e) };

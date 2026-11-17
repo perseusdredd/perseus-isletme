@@ -12,12 +12,12 @@ export type ChannelKind = "MOCK" | "INSTAGRAM" | "GOOGLE";
 export type Outcome = "approved" | "rejected" | "failed";
 export type ActionPlan = "suggest" | "approval" | "auto";
 
-export const LEVEL_NAMES: Record<number, string> = { 1: "Izler", 2: "Hazirlar", 3: "Yapar", 4: "Yurutur" };
+export const LEVEL_NAMES: Record<number, string> = { 1: "İzler", 2: "Hazırlar", 3: "Yapar", 4: "Yürütür" };
 export const LEVEL_HINTS: Record<number, string> = {
-  1: "Oneri uretir, hicbir sey gondermez.",
-  2: "Taslak hazirlar, siz onaylayinca gonderilir.",
-  3: "Kurali belli isleri kendisi yapar, gerisini onaya sunar.",
-  4: "Genis kurallarla yurutur, haftalik rapor denetimiyle.",
+  1: "Öneri üretir, hiçbir şey göndermez.",
+  2: "Taslak hazırlar, siz onaylayınca gönderilir.",
+  3: "Kuralı belli işleri kendisi yapar, gerisini onaya sunar.",
+  4: "Geniş kurallarla yürütür, haftalık rapor denetimiyle.",
 };
 
 export const WINDOW = 10; // son kac sonuc degerlendirilir
@@ -128,24 +128,24 @@ export function evaluateLevel(input: EvalInput): LevelDecision {
     return {
       kind: "demote",
       toLevel: level - 1,
-      reason: `Son ${r.n} isin ${r.rejected + r.failed} tanesi reddedildi veya hata verdi (${pct(r.badRate)}). Bir basamak dusuruldu.`,
+      reason: `Son ${r.n} işin ${r.rejected + r.failed} tanesi reddedildi veya hata verdi (${pct(r.badRate)}). Bir basamak düşürüldü.`,
     };
   }
 
   const max = maxLevelFor(input.type);
   if (level < max && r.n >= MIN_PROMOTE && r.approvalRate >= PROMOTE_RATE) {
     if (level + 1 >= 4 && !input.reportReviewed) {
-      return { kind: "none", reason: "Seviye 4 icin once haftalik raporu denetleyin." };
+      return { kind: "none", reason: "Seviye 4 için önce haftalık raporu denetleyin." };
     }
     return {
       kind: "promote",
       toLevel: level + 1,
-      reason: `Son ${r.n} isin ${r.approved} tanesi onaylandi (${pct(r.approvalRate)}). ${levelName(level + 1)} seviyesine gecmeye hazir.`,
+      reason: `Son ${r.n} işin ${r.approved} tanesi onaylandı (${pct(r.approvalRate)}). ${levelName(level + 1)} seviyesine geçmeye hazır.`,
     };
   }
 
-  if (r.n < MIN_DEMOTE) return { kind: "none", reason: `Henuz yeterli veri yok (${r.n}/${MIN_PROMOTE}).` };
-  return { kind: "none", reason: `Onay orani ${pct(r.approvalRate)}, seviye korunuyor.` };
+  if (r.n < MIN_DEMOTE) return { kind: "none", reason: `Henüz yeterli veri yok (${r.n}/${MIN_PROMOTE}).` };
+  return { kind: "none", reason: `Onay oranı ${pct(r.approvalRate)}, seviye korunuyor.` };
 }
 
 /** Yukselme onerisi kabul edilirken: modul tavanini asmasin. */

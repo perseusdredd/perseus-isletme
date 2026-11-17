@@ -5,13 +5,13 @@ import { isLiveConfigured } from "@/lib/connectors/config";
 import { disconnectChannel, enableMockChannel, syncGoogleReviews } from "@/lib/channel-actions";
 
 const messages: Record<string, string> = {
-  bagli: "Kanal baglandi.",
-  "mock-acik": "Kanal mock modda acildi, ornek bir mesaj gelen kutusuna dustu.",
-  mock: "Uygulama anahtarlari tanimli degil; kanal mock modda calisir.",
-  kesildi: "Baglanti kesildi.",
+  bagli: "Kanal bağlandı.",
+  "mock-acik": "Kanal mock modda açıldı, örnek bir mesaj gelen kutusuna düştü.",
+  mock: "Uygulama anahtarları tanımlı değil; kanal mock modda çalışır.",
+  kesildi: "Bağlantı kesildi.",
   iptal: "Yetkilendirme iptal edildi.",
-  hata: "Baglanti kurulamadi. Anahtarlari ve yonlendirme adresini kontrol edin.",
-  "konum-yok": "Hesap baglandi ama Google isletme konumu bulunamadi.",
+  hata: "Bağlantı kurulamadı. Anahtarları ve yönlendirme adresini kontrol edin.",
+  "konum-yok": "Hesap bağlandı ama Google işletme konumu bulunamadı.",
 };
 
 const btn = "inline-flex w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-medium sm:w-auto";
@@ -24,19 +24,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const channels = b ? await db.channel.findMany({ where: { businessId: b.id } }) : [];
 
   const defs = [
-    { type: "INSTAGRAM" as const, slug: "instagram", title: "Instagram DM", desc: "Gelen direkt mesajlar. Yanit, son mesajdan sonra 24 saat icinde gonderilebilir." },
-    { type: "GOOGLE" as const, slug: "google", title: "Google Isletme Profili", desc: "Google yorumlarini listeler ve yorumlara yanit gonderir." },
+    { type: "INSTAGRAM" as const, slug: "instagram", title: "Instagram DM", desc: "Gelen direkt mesajlar. Yanıt, son mesajdan sonra 24 saat içinde gönderilebilir." },
+    { type: "GOOGLE" as const, slug: "google", title: "Google İşletme Profili", desc: "Google yorumlarını listeler ve yorumlara yanıt gönderir." },
   ];
 
   return (
     <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold">Ayarlar</h1>
-        <Link href="/app/onboarding" className="text-indigo-700 underline">Isletme bilgilerini duzenle</Link>
+        <Link href="/app/onboarding" className="text-indigo-700 underline">İşletme bilgilerini düzenle</Link>
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Kanallari bagla</h2>
+        <h2 className="text-lg font-semibold">Kanalları bağla</h2>
         {sp.durum && messages[sp.durum] && sp.kanal && (
           <p role="status" className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-800">
             {messages[sp.durum]}
@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         )}
         {sp.durum === "senkron" && (
           <p role="status" className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-800">
-            {sp.adet ?? "0"} yeni yorum alindi.
+            {sp.adet ?? "0"} yeni yorum alındı.
           </p>
         )}
         <div className="grid gap-4 md:grid-cols-2">
@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       connected ? "bg-green-100 text-green-800" : "bg-neutral-100 text-neutral-600"
                     }`}
                   >
-                    {connected ? "Bagli" : "Bagli degil"}
+                    {connected ? "Bağlı" : "Bağlı değil"}
                   </span>
                 </div>
                 <p className="text-sm text-neutral-600">{d.desc}</p>
@@ -71,31 +71,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 )}
                 {!live && (
                   <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                    Mock modda: API anahtarlari tanimli degil, gercek hesaba baglanilmaz.
-                    {mockOn && " Demo kanal acik."}
+                    Mock modda: API anahtarları tanımlı değil, gerçek hesaba bağlanılmaz.
+                    {mockOn && " Demo kanal açık."}
                   </p>
                 )}
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                   {live && !connected && (
                     <a href={`/api/connect/${d.slug}/start`} className={primary}>
-                      {d.title} hesabini bagla
+                      {d.title} hesabını bağla
                     </a>
                   )}
                   {!live && !mockOn && (
                     <form action={enableMockChannel}>
                       <input type="hidden" name="type" value={d.type} />
-                      <button className={`${primary} sm:w-auto`}>Mock modda ac</button>
+                      <button className={`${primary} sm:w-auto`}>Mock modda aç</button>
                     </form>
                   )}
                   {d.type === "GOOGLE" && connected && (
                     <form action={syncGoogleReviews}>
-                      <button className={ghost}>Yorumlari simdi cek</button>
+                      <button className={ghost}>Yorumları şimdi çek</button>
                     </form>
                   )}
                   {(connected || mockOn) && (
                     <form action={disconnectChannel}>
                       <input type="hidden" name="type" value={d.type} />
-                      <button className={ghost}>{connected ? "Baglantiyi kes" : "Kapat"}</button>
+                      <button className={ghost}>{connected ? "Bağlantıyı kes" : "Kapat"}</button>
                     </form>
                   )}
                 </div>

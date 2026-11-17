@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const LEVELS = ["", "Izler", "Hazirlar", "Yapar", "Yurutur"];
+const LEVELS = ["", "İzler", "Hazırlar", "Yapar", "Yürütür"];
 
 export type ModuleCardData = {
   title: string;
@@ -14,11 +14,11 @@ export type ModuleCardData = {
 
 function ago(d: Date) {
   const m = Math.floor((Date.now() - d.getTime()) / 60000);
-  if (m < 1) return "az once";
-  if (m < 60) return `${m} dk once`;
+  if (m < 1) return "az önce";
+  if (m < 60) return `${m} dk önce`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} sa once`;
-  return `${Math.floor(h / 24)} gun once`;
+  if (h < 24) return `${h} sa önce`;
+  return `${Math.floor(h / 24)} gün önce`;
 }
 
 export function ModuleCard({ m }: { m: ModuleCardData }) {
@@ -49,11 +49,11 @@ export function ModuleCard({ m }: { m: ModuleCardData }) {
             <div className="mt-0.5 text-xs text-neutral-400">{ago(m.lastActivity.at)}</div>
           </>
         ) : (
-          <div className="text-neutral-400">Henuz aktivite yok.</div>
+          <div className="text-neutral-400">Henüz aktivite yok.</div>
         )}
       </div>
       <Link href={m.href} className="mt-3 text-sm font-medium text-neutral-900 underline underline-offset-2">
-        {m.pending > 0 ? "Onaylari gor" : "Ac"}
+        {m.pending > 0 ? "Onayları gör" : "Aç"}
       </Link>
     </div>
   );

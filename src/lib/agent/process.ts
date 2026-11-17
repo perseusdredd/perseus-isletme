@@ -75,13 +75,13 @@ export async function processInbound(messageId: string) {
   });
 
   const plan = planAction(level, { channel: channelType, rating: msg.rating, body: msg.body });
-  const srcNote = source === "claude" ? "Claude taslagi" : "Sahte taslak (API anahtari yok)";
+  const srcNote = source === "claude" ? "Claude taslağı" : "Sahte taslak (API anahtarı yok)";
 
   if (plan === "suggest") {
     return db.agentTask.create({
       data: {
         businessId: business.id, moduleId: mod.id, messageId: msg.id, levelAtTime: level,
-        status: "SUGGESTED", draft: text, note: `${srcNote}. Seviye 1: yalnizca oneri, gonderilmez.`,
+        status: "SUGGESTED", draft: text, note: `${srcNote}. Seviye 1: yalnızca öneri, gönderilmez.`,
       },
     });
   }
@@ -90,7 +90,7 @@ export async function processInbound(messageId: string) {
     return db.agentTask.create({
       data: {
         businessId: business.id, moduleId: mod.id, messageId: msg.id, levelAtTime: level,
-        status: "PENDING_APPROVAL", draft: text, note: `${srcNote}. Onayinizi bekliyor.`,
+        status: "PENDING_APPROVAL", draft: text, note: `${srcNote}. Onayınızı bekliyor.`,
         approval: { create: {} },
       },
     });
@@ -102,7 +102,7 @@ export async function processInbound(messageId: string) {
     data: {
       businessId: business.id, moduleId: mod.id, messageId: msg.id, levelAtTime: level,
       status: sent.ok ? "DONE" : "FAILED", draft: text,
-      note: sent.ok ? `${srcNote}. Kural geregi otomatik gonderildi.` : `Otomatik gonderim hatasi: ${sent.error}`,
+      note: sent.ok ? `${srcNote}. Kural gereği otomatik gönderildi.` : `Otomatik gönderim hatası: ${sent.error}`,
     },
   });
   await applyLevelPolicy(mod.id);
@@ -128,12 +128,12 @@ export async function decideTask(
       message: { include: { conversation: { include: { channel: true } } } },
     },
   });
-  if (!task) return { ok: false, error: "Gorev bulunamadi", status: 404 };
+  if (!task) return { ok: false, error: "Görev bulunamadı", status: 404 };
   const open =
     task.status === "SUGGESTED" ||
     task.status === "PENDING_APPROVAL" ||
     (task.status === "FAILED" && task.approval?.status === "PENDING");
-  if (!open) return { ok: false, error: "Bu gorev zaten sonuclandi", status: 409 };
+  if (!open) return { ok: false, error: "Bu görev zaten sonuçlandı", status: 409 };
 
   const before = task.module.level;
   const draft = task.draft ?? "";
@@ -150,7 +150,7 @@ export async function decideTask(
   }
 
   const body = (editedBody ?? draft).trim();
-  if (!body) return { ok: false, error: "Yanit bos olamaz", status: 400 };
+  if (!body) return { ok: false, error: "Yanıt boş olamaz", status: 400 };
   const edited = body !== draft.trim() ? body : null;
 
   // Seviye 1: ajan gondermez; esnaf metni kendisi gonderir.
@@ -160,16 +160,16 @@ export async function decideTask(
       create: { taskId, status: "APPROVED", editedBody: edited, decidedAt: new Date() },
       update: { status: "APPROVED", editedBody: edited, decidedAt: new Date() },
     });
-    await db.agentTask.update({ where: { id: taskId }, data: { status: "DONE", note: "Oneri kullanildi (seviye 1, ajan gondermedi)." } });
+    await db.agentTask.update({ where: { id: taskId }, data: { status: "DONE", note: "Öneri kullanıldı (seviye 1, ajan göndermedi)." } });
     const d = await applyLevelPolicy(task.moduleId);
     return { ok: true, sent: false, body, levelChanged: d.changed ? { from: before, to: d.toLevel } : undefined };
   }
 
   const conv = task.message?.conversation;
-  if (!conv) return { ok: false, error: "Konusma bulunamadi", status: 404 };
+  if (!conv) return { ok: false, error: "Konuşma bulunamadı", status: 404 };
   const sent = await deliver({ ...conv, channel: { ...conv.channel, type: conv.channel.type as ChannelKind } }, body);
   if (!sent.ok) {
-    await db.agentTask.update({ where: { id: taskId }, data: { status: "FAILED", note: `Gonderim hatasi: ${sent.error}` } });
+    await db.agentTask.update({ where: { id: taskId }, data: { status: "FAILED", note: `Gönderim hatası: ${sent.error}` } });
     await applyLevelPolicy(task.moduleId);
     return { ok: false, error: sent.error, status: 502 };
   }
@@ -180,7 +180,7 @@ export async function decideTask(
   });
   await db.agentTask.update({
     where: { id: taskId },
-    data: { status: "DONE", note: edited ? "Duzenlenip onaylandi, gonderildi." : "Onaylandi, gonderildi." },
+    data: { status: "DONE", note: edited ? "Düzenlenip onaylandı, gönderildi." : "Onaylandı, gönderildi." },
   });
   const d = await applyLevelPolicy(task.moduleId);
   return { ok: true, sent: true, body, levelChanged: d.changed ? { from: before, to: d.toLevel } : undefined };
@@ -242,14 +242,14 @@ export async function applyLevelPolicy(
 /** Esnaf yukselme onerisini onaylayinca seviye atlar. */
 export async function acceptPromotion(businessId: string, moduleId: string): Promise<{ ok: boolean; error?: string; toLevel?: number }> {
   const mod = await db.module.findFirst({ where: { id: moduleId, businessId } });
-  if (!mod) return { ok: false, error: "Modul bulunamadi" };
+  if (!mod) return { ok: false, error: "Modül bulunamadı" };
   const { decision } = await moduleStatus(moduleId, businessId);
-  if (decision.kind !== "promote") return { ok: false, error: "Su an yukselme onerisi yok" };
+  if (decision.kind !== "promote") return { ok: false, error: "Şu an yükselme önerisi yok" };
   await db.module.update({ where: { id: moduleId }, data: { level: decision.toLevel } });
   await db.levelEvent.create({
     data: {
       moduleId, fromLevel: mod.level, toLevel: decision.toLevel,
-      reason: `Esnaf onayladi: ${decision.reason} (${levelName(decision.toLevel)})`,
+      reason: `Esnaf onayladı: ${decision.reason} (${levelName(decision.toLevel)})`,
     },
   });
   return { ok: true, toLevel: decision.toLevel };

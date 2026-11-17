@@ -34,20 +34,20 @@ export function interpret(s: Omit<ReportStats, "strengths" | "weaknesses">) {
   const pct = (x: number) => `%${Math.round(x * 100)}`;
   const decided = s.approved + s.rejected;
 
-  if (s.avgRating != null && s.avgRating >= 4.3) strengths.push(`Ortalama puan yuksek: ${s.avgRating.toFixed(1)} / 5.`);
-  if (s.avgRating != null && s.avgRating < 3.5) weaknesses.push(`Ortalama puan dusuk: ${s.avgRating.toFixed(1)} / 5. Olumsuz yorumlara hizli ve cozum odakli donun.`);
+  if (s.avgRating != null && s.avgRating >= 4.3) strengths.push(`Ortalama puan yüksek: ${s.avgRating.toFixed(1)} / 5.`);
+  if (s.avgRating != null && s.avgRating < 3.5) weaknesses.push(`Ortalama puan düşük: ${s.avgRating.toFixed(1)} / 5. Olumsuz yorumlara hızlı ve çözüm odaklı dönün.`);
   const low = s.ratingCounts["1"] + s.ratingCounts["2"];
-  if (low > 0) weaknesses.push(`${low} adet 1-2 yildizli yorum var. Her biri icin cozum teklif eden bir yanit verin.`);
+  if (low > 0) weaknesses.push(`${low} adet 1-2 yıldızlı yorum var. Her biri için çözüm teklif eden bir yanıt verin.`);
   if (s.approvalRate != null && decided >= 3 && s.approvalRate >= 0.8)
-    strengths.push(`Ajanin taslaklari ${pct(s.approvalRate)} oraninda onaylandi.`);
+    strengths.push(`Ajanın taslakları ${pct(s.approvalRate)} oranında onaylandı.`);
   if (s.approvalRate != null && decided >= 3 && s.approvalRate < 0.5)
-    weaknesses.push(`Taslaklarin yalnizca ${pct(s.approvalRate)} kadari onaylandi. Isletme tonu ve aciklamasini ayarlarda guncelleyin.`);
+    weaknesses.push(`Taslakların yalnızca ${pct(s.approvalRate)} kadarı onaylandı. İşletme tonunu ve açıklamasını ayarlarda güncelleyin.`);
   if (s.approved >= 3 && s.edited / s.approved >= 0.5)
-    weaknesses.push(`Onaylanan taslaklarin ${pct(s.edited / s.approved)} kadarini duzenlediniz; ajan tonu tam tutturamiyor.`);
-  if (s.auto > 0 && s.failed === 0) strengths.push(`${s.auto} yanit kurala gore otomatik gonderildi, hata olmadi.`);
-  if (s.failed > 0) weaknesses.push(`${s.failed} gonderim hata verdi. Baglanti ayarlarini kontrol edin.`);
-  if (s.pending > 0) weaknesses.push(`${s.pending} taslak hala onayinizi bekliyor.`);
-  if (s.inbound > 0 && s.drafts === s.inbound) strengths.push("Gelen tum mesajlar icin taslak hazirlandi.");
+    weaknesses.push(`Onaylanan taslakların ${pct(s.edited / s.approved)} kadarını düzenlediniz; ajan tonu tam tutturamıyor.`);
+  if (s.auto > 0 && s.failed === 0) strengths.push(`${s.auto} yanıt kurala göre otomatik gönderildi, hata olmadı.`);
+  if (s.failed > 0) weaknesses.push(`${s.failed} gönderim hata verdi. Bağlantı ayarlarını kontrol edin.`);
+  if (s.pending > 0) weaknesses.push(`${s.pending} taslak hâlâ onayınızı bekliyor.`);
+  if (s.inbound > 0 && s.drafts === s.inbound) strengths.push("Gelen tüm mesajlar için taslak hazırlandı.");
   for (const c of s.levelChanges)
     (c.to < c.from ? weaknesses : strengths).push(`${c.module}: seviye ${c.from} -> ${c.to}.`);
 

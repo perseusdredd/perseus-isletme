@@ -144,7 +144,7 @@ export function InboxClient() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ conversationId: activeId, body: text }),
       });
-      if (!r.ok) setError((await r.json().catch(() => null))?.error ?? "Gonderilemedi");
+      if (!r.ok) setError((await r.json().catch(() => null))?.error ?? "Gönderilemedi");
       else {
         setText("");
         await refresh();
@@ -169,19 +169,19 @@ export function InboxClient() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-neutral-600">
-          {unreadCount > 0 ? `${unreadCount} okunmamis konusma` : "Okunmamis konusma yok"}
+          {unreadCount > 0 ? `${unreadCount} okunmamış konuşma` : "Okunmamış konuşma yok"}
         </span>
         <button onClick={fake} className="ml-auto rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-100">
-          + Sahte mesaj uret
+          + Sahte mesaj üret
         </button>
       </div>
 
       <div className="grid h-[calc(100dvh-11rem)] min-h-[420px] overflow-hidden rounded-lg border border-neutral-200 bg-white lg:grid-cols-[300px_1fr_300px]">
         {/* Sol: liste */}
         <aside className={`min-h-0 overflow-y-auto border-neutral-200 lg:block lg:border-r ${activeId ? "hidden" : "block"}`}>
-          {!loaded && <p className="p-4 text-sm text-neutral-500">Yukleniyor...</p>}
+          {!loaded && <p className="p-4 text-sm text-neutral-500">Yükleniyor...</p>}
           {loaded && convs.length === 0 && (
-            <p className="p-4 text-sm text-neutral-500">Henuz konusma yok. &quot;Sahte mesaj uret&quot; ile deneyin.</p>
+            <p className="p-4 text-sm text-neutral-500">Henüz konuşma yok. &quot;Sahte mesaj üret&quot; ile deneyin.</p>
           )}
           <ul>
             {convs.map((c) => {
@@ -204,7 +204,7 @@ export function InboxClient() {
                         {c.preview}
                       </span>
                     </span>
-                    {unread && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="okunmamis" />}
+                    {unread && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="okunmamış" />}
                   </button>
                 </li>
               );
@@ -215,7 +215,7 @@ export function InboxClient() {
         {/* Orta: sohbet */}
         <section className={`min-h-0 min-w-0 flex-col lg:flex ${activeId ? "flex" : "hidden"}`}>
           {!activeId ? (
-            <div className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">Bir konusma secin</div>
+            <div className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">Bir konuşma seçin</div>
           ) : (
             <>
               <header className="flex items-center gap-2 border-b border-neutral-200 px-3 py-2">
@@ -257,7 +257,7 @@ export function InboxClient() {
                   <input
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    placeholder="Yanit yazin..."
+                    placeholder="Yanıt yazın..."
                     maxLength={4000}
                     className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
                   />
@@ -273,14 +273,14 @@ export function InboxClient() {
           )}
         </section>
 
-        {/* Sag: ajan taslak paneli */}
+        {/* Sağ: ajan taslak paneli */}
         <aside className="hidden min-h-0 overflow-y-auto border-l border-neutral-200 p-4 lg:block">
           {activeId ? (
             <DraftPanel task={task} onDecided={onDecided} />
           ) : (
             <>
-              <h2 className="text-sm font-semibold">Ajan taslagi</h2>
-              <p className="mt-2 text-sm text-neutral-500">Bir konusma secin; ajanin hazirladigi taslak burada gorunur.</p>
+              <h2 className="text-sm font-semibold">Ajan taslağı</h2>
+              <p className="mt-2 text-sm text-neutral-500">Bir konuşma seçin; ajanın hazırladığı taslak burada görünür.</p>
             </>
           )}
         </aside>

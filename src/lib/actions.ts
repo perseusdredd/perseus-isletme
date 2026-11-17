@@ -10,23 +10,23 @@ import { auth, signIn, signOut } from "@/auth";
 export type FormState = { error?: string } | undefined;
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Ad en az 2 karakter olmali"),
-  email: z.string().email("Gecerli bir e-posta girin"),
-  password: z.string().min(8, "Sifre en az 8 karakter olmali"),
+  name: z.string().min(2, "Ad en az 2 karakter olmalı"),
+  email: z.string().email("Geçerli bir e-posta girin"),
+  password: z.string().min(8, "Şifre en az 8 karakter olmalı"),
 });
 
 export async function register(_: FormState, fd: FormData): Promise<FormState> {
   const p = registerSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: p.error.issues[0].message };
   const email = p.data.email.toLowerCase();
-  if (await db.user.findUnique({ where: { email } })) return { error: "Bu e-posta zaten kayitli" };
+  if (await db.user.findUnique({ where: { email } })) return { error: "Bu e-posta zaten kayıtlı" };
   await db.user.create({
     data: { email, name: p.data.name, passwordHash: await bcrypt.hash(p.data.password, 10) },
   });
   try {
     await signIn("credentials", { email, password: p.data.password, redirectTo: "/app/onboarding" });
   } catch (e) {
-    if (e instanceof AuthError) return { error: "Giris yapilamadi" };
+    if (e instanceof AuthError) return { error: "Giriş yapılamadı" };
     throw e;
   }
 }
@@ -39,7 +39,7 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
       redirectTo: "/app",
     });
   } catch (e) {
-    if (e instanceof AuthError) return { error: "E-posta veya sifre hatali" };
+    if (e instanceof AuthError) return { error: "E-posta veya şifre hatalı" };
     throw e;
   }
 }
@@ -49,9 +49,9 @@ export async function logout() {
 }
 
 const businessSchema = z.object({
-  name: z.string().min(2, "Isletme adi gerekli"),
+  name: z.string().min(2, "İşletme adı gerekli"),
   category: z.string().min(2, "Kategori gerekli"),
-  city: z.string().min(2, "Sehir gerekli"),
+  city: z.string().min(2, "Şehir gerekli"),
   description: z.string().optional(),
   tone: z.string().default("samimi"),
   phone: z.string().optional(),

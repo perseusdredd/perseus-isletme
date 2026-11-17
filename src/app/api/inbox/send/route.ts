@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   const b = await getBusiness();
   if (!b) return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
   const p = schema.safeParse(await req.json().catch(() => null));
-  if (!p.success) return NextResponse.json({ error: "Gecersiz istek" }, { status: 400 });
+  if (!p.success) return NextResponse.json({ error: "Geçersiz istek" }, { status: 400 });
   const conv = await db.conversation.findFirst({
     where: { id: p.data.conversationId, businessId: b.id },
     include: { channel: true },

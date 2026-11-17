@@ -5,7 +5,7 @@ import type { ChannelKind, ExternalMessage } from "./types";
 export async function ensureChannel(businessId: string, type: ChannelKind) {
   const found = await db.channel.findFirst({ where: { businessId, type } });
   if (found) return found;
-  const label = { MOCK: "Demo", INSTAGRAM: "Instagram", GOOGLE: "Google Yorumlari" }[type];
+  const label = { MOCK: "Demo", INSTAGRAM: "Instagram", GOOGLE: "Google Yorumları" }[type];
   return db.channel.create({ data: { businessId, type, label } });
 }
 
@@ -37,7 +37,7 @@ export async function ingestMessage(businessId: string, channelId: string, m: Ex
     const { processInbound } = await import("@/lib/agent/process");
     await processInbound(msg.id);
   } catch (e) {
-    console.error("[agent] processInbound hatasi:", e instanceof Error ? e.message : e);
+    console.error("[agent] processInbound hatası:", e instanceof Error ? e.message : e);
   }
   return msg;
 }

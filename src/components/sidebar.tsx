@@ -8,7 +8,7 @@ import { logout } from "@/lib/actions";
 const items = [
   { href: "/app", label: "Dashboard" },
   { href: "/app/gelen-kutusu", label: "Gelen Kutusu" },
-  { href: "/app/ciraklik", label: "Ciraklik" },
+  { href: "/app/ciraklik", label: "Çıraklık" },
   { href: "/app/rapor", label: "Rapor" },
   { href: "/app/ayarlar", label: "Ayarlar" },
 ];
@@ -23,7 +23,7 @@ export function Sidebar({ business, email }: { business: string | null; email: s
           <div className="text-lg font-bold text-indigo-700">Perseus</div>
           <div className="max-w-40 truncate text-xs text-neutral-500">{business ?? email}</div>
         </div>
-        <button onClick={() => setOpen(!open)} aria-label="Menu" className="rounded-lg border px-3 py-1.5 text-sm md:hidden">
+        <button onClick={() => setOpen(!open)} aria-label="Menü" className="rounded-lg border px-3 py-1.5 text-sm md:hidden">
           Menu
         </button>
       </div>
@@ -38,7 +38,7 @@ export function Sidebar({ business, email }: { business: string | null; email: s
           );
         })}
         <form action={logout}>
-          <button className="mt-2 w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-100">Cikis yap</button>
+          <button className="mt-2 w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-100">Çıkış yap</button>
         </form>
       </nav>
     </aside>

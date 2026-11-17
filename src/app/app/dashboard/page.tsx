@@ -34,7 +34,7 @@ export default async function DashboardPage() {
         level: mod.level,
         maxLevel: mod.maxLevel,
         pending,
-        lastActivity: last ? { text: last.note ?? last.draft ?? "Yeni gorev", at: last.createdAt } : null,
+        lastActivity: last ? { text: last.note ?? last.draft ?? "Yeni görev", at: last.createdAt } : null,
       };
     }),
   );
@@ -46,7 +46,7 @@ export default async function DashboardPage() {
       <div>
         <h1 className="text-2xl font-bold">Merhaba, {business.name}</h1>
         <p className="mt-1 text-sm text-neutral-500">
-          {totalPending > 0 ? `${totalPending} is onayini bekliyor.` : "Bekleyen onay yok."}
+          {totalPending > 0 ? `${totalPending} iş onayınızı bekliyor.` : "Bekleyen onay yok."}
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

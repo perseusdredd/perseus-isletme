@@ -14,9 +14,9 @@ export type DraftInput = {
 export type DraftResult = { text: string; source: "claude" | "mock" };
 
 const TONES: Record<string, string> = {
-  samimi: "samimi, sicak ve icten",
-  resmi: "resmi, saygili ve profesyonel",
-  eglenceli: "neseli, enerjik ve esprili ama saygili",
+  samimi: "samimi, sıcak ve içten",
+  resmi: "resmi, saygılı ve profesyonel",
+  eglenceli: "neşeli, enerjik ve esprili ama saygılı",
   profesyonel: "profesyonel, net ve kibar",
 };
 
@@ -35,37 +35,38 @@ export function mockDraft(i: DraftInput): string {
   const hi = name ? `Merhaba ${name}` : "Merhaba";
   const bye = `${i.business.name} ekibi`;
   const formal = i.business.tone.toLowerCase() === "resmi";
-  const body = (last?.body ?? "").toLocaleLowerCase("tr-TR");
+  const TR_ASCII: Record<string, string> = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u" };
+  const body = (last?.body ?? "").toLocaleLowerCase("tr-TR").replace(/[çğıöşü]/g, (c) => TR_ASCII[c]).replace(/\u0307/g, "");
   const rating = last?.rating ?? null;
 
   if (rating != null) {
     if (rating >= 4)
       return formal
-        ? `${hi}, degerli yorumunuz icin tesekkur ederiz. Sizi tekrar agirlamaktan memnuniyet duyariz.\n${bye}`
-        : `${hi}, guzel yorumun icin cok tesekkur ederiz! Seni tekrar aramizda gormek isteriz.\n${bye}`;
+        ? `${hi}, değerli yorumunuz için teşekkür ederiz. Sizi tekrar ağırlamaktan memnuniyet duyarız.\n${bye}`
+        : `${hi}, güzel yorumun için çok teşekkür ederiz! Seni tekrar aramızda görmek isteriz.\n${bye}`;
     if (rating === 3)
-      return `${hi}, geri bildiriminiz icin tesekkur ederiz. Deneyiminizi daha iyi yapmak icin neleri gelistirebiliriz? Duzeltmek isteriz.\n${bye}`;
-    return `${hi}, yasadiginiz olumsuz deneyim icin cok uzgunuz. Durumu duzeltmek isteriz, ${i.business.phone ? `bize ${i.business.phone} numarasindan` : "bize mesaj yoluyla"} ulasirsaniz hemen ilgilenelim.\n${bye}`;
+      return `${hi}, geri bildiriminiz için teşekkür ederiz. Deneyiminizi daha iyi yapmak için neleri geliştirebiliriz? Düzeltmek isteriz.\n${bye}`;
+    return `${hi}, yaşadığınız olumsuz deneyim için çok üzgünüz. Durumu düzeltmek isteriz, ${i.business.phone ? `bize ${i.business.phone} numarasından` : "bize mesaj yoluyla"} ulaşırsanız hemen ilgilenelim.\n${bye}`;
   }
-  if (/saat|acik|kapan/.test(body)) return `${hi}, calisma saatlerimizi size hemen iletelim. Baska bir sorunuz olursa yazabilirsiniz.\n${bye}`;
-  if (/rezervasyon|randevu/.test(body)) return `${hi}, rezervasyon icin gun ve saat bilgisini yazarsaniz ayarlayalim.\n${bye}`;
-  if (/fiyat|ucret|liste/.test(body)) return `${hi}, guncel fiyat bilgisini size iletiyoruz. Merak ettiginiz urun varsa yazabilirsiniz.\n${bye}`;
-  if (/kargo|teslimat|gonder/.test(body)) return `${hi}, teslimat secenekleri konusunda size yardimci olalim. Adresinizi yazar misiniz?\n${bye}`;
-  if (/tesekkur|sag ?ol/.test(body)) return `${hi}, bize yazdiginiz icin biz tesekkur ederiz! Her zaman bekleriz.\n${bye}`;
-  return `${hi}, mesajiniz icin tesekkur ederiz. En kisa surede size donecegiz.\n${bye}`;
+  if (/saat|acik|kapan/.test(body)) return `${hi}, çalışma saatlerimizi size hemen iletelim. Başka bir sorunuz olursa yazabilirsiniz.\n${bye}`;
+  if (/rezervasyon|randevu/.test(body)) return `${hi}, rezervasyon için gün ve saat bilgisini yazarsanız ayarlayalım.\n${bye}`;
+  if (/fiyat|ucret|liste/.test(body)) return `${hi}, güncel fiyat bilgisini size iletiyoruz. Merak ettiğiniz ürün varsa yazabilirsiniz.\n${bye}`;
+  if (/kargo|teslimat|gonder/.test(body)) return `${hi}, teslimat seçenekleri konusunda size yardımcı olalım. Adresinizi yazar mısınız?\n${bye}`;
+  if (/tesekkur|sag ?ol/.test(body)) return `${hi}, bize yazdığınız için biz teşekkür ederiz! Her zaman bekleriz.\n${bye}`;
+  return `${hi}, mesajınız için teşekkür ederiz. En kısa sürede size döneceğiz.\n${bye}`;
 }
 
 function systemPrompt(i: DraftInput) {
   const b = i.business;
   const kanal =
-    i.channel === "GOOGLE" ? "Google yorumu yaniti (herkese acik)" : i.channel === "INSTAGRAM" ? "Instagram DM" : "Genel mesaj";
+    i.channel === "GOOGLE" ? "Google yorumu yanıtı (herkese açık)" : i.channel === "INSTAGRAM" ? "Instagram DM" : "Genel mesaj";
   return [
-    `Sen "${b.name}" isletmesinin (${b.category}, ${b.city}) musteri iletisimi asistanisin.`,
-    b.description ? `Isletme hakkinda: ${b.description}` : "",
+    `Sen "${b.name}" işletmesinin (${b.category}, ${b.city}) müşteri iletişimi asistanısın.`,
+    b.description ? `İşletme hakkında: ${b.description}` : "",
     `Ton: ${toneText(b.tone)}.`,
     `Kanal: ${kanal}.`,
-    "Kurallar: Turkce yaz. Kisa tut (en fazla 4 cumle). Bilmedigin saat, fiyat, adres, kampanya gibi bilgileri UYDURMA; bilgi gerekiyorsa musteriden ayrinti iste veya isletmenin donecegini soyle. Olumsuz yorumda ozur dile ve cozum icin iletisime davet et. Sadece yanit metnini yaz, aciklama veya tirnak ekleme.",
-    b.phone ? `Isletme telefonu: ${b.phone}` : "",
+    "Kurallar: Türkçe yaz. Kısa tut (en fazla 4 cümle). Bilmediğin saat, fiyat, adres, kampanya gibi bilgileri UYDURMA; bilgi gerekiyorsa müşteriden ayrıntı iste veya işletmenin döneceğini söyle. Olumsuz yorumda özür dile ve çözüm için iletişime davet et. Sadece yanıt metnini yaz, açıklama veya tırnak ekleme.",
+    b.phone ? `İşletme telefonu: ${b.phone}` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -80,8 +81,8 @@ function toMessages(i: DraftInput): { role: "user" | "assistant"; content: strin
     if (prev && prev.role === role) prev.content += `\n${text}`;
     else out.push({ role, content: text });
   }
-  if (out[0]?.role === "assistant") out.unshift({ role: "user", content: `(${i.contactName} ile konusma basladi)` });
-  if (out.length === 0 || out[out.length - 1].role !== "user") out.push({ role: "user", content: "(yanit bekliyor)" });
+  if (out[0]?.role === "assistant") out.unshift({ role: "user", content: `(${i.contactName} ile konuşma başladı)` });
+  if (out.length === 0 || out[out.length - 1].role !== "user") out.push({ role: "user", content: "(yanıt bekliyor)" });
   return out;
 }
 
@@ -100,10 +101,10 @@ export async function generateDraft(i: DraftInput): Promise<DraftResult> {
       .map((c) => (c.type === "text" ? c.text : ""))
       .join("")
       .trim();
-    if (!text) throw new Error("bos yanit");
+    if (!text) throw new Error("boş yanıt");
     return { text, source: "claude" };
   } catch (e) {
-    console.error("[agent] Claude hatasi, sahte yanita dusuldu:", e instanceof Error ? e.message : e);
+    console.error("[agent] Claude hatası, sahte yanıta düşüldü:", e instanceof Error ? e.message : e);
     return { text: mockDraft(i), source: "mock" };
   }
 }
