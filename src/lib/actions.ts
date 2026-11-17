@@ -18,6 +18,8 @@ const registerSchema = z.object({
 export async function register(_: FormState, fd: FormData): Promise<FormState> {
   const p = registerSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: p.error.issues[0].message };
+  const invite = process.env.SIGNUP_CODE;
+  if (invite && String(fd.get("code") ?? "").trim() !== invite) return { error: "Davet kodu geçersiz" };
   const email = p.data.email.toLowerCase();
   if (await db.user.findUnique({ where: { email } })) return { error: "Bu e-posta zaten kayıtlı" };
   await db.user.create({

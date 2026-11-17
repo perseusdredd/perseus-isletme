@@ -39,13 +39,14 @@ export function LoginForm() {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ inviteRequired = false }: { inviteRequired?: boolean }) {
   const [s, a, pending] = useActionState(register, undefined);
   return (
     <form action={a} className="space-y-4">
       <Field label="Ad soyad" name="name" required />
       <Field label="E-posta" name="email" type="email" required />
       <Field label="Şifre (en az 8 karakter)" name="password" type="password" required />
+      {inviteRequired && <Field label="Davet kodu" name="code" required />}
       <Err s={s} />
       <button className={btn} disabled={pending}>{pending ? "Kaydediliyor..." : "Kayıt ol"}</button>
     </form>
