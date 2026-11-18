@@ -9,6 +9,13 @@ export const instagramEnv = () => ({
   devToken: process.env.INSTAGRAM_ACCESS_TOKEN,
 });
 
+export const whatsappEnv = () => ({
+  appSecret: process.env.WHATSAPP_APP_SECRET,
+  verifyToken: process.env.WHATSAPP_VERIFY_TOKEN ?? process.env.WEBHOOK_SECRET,
+  devToken: process.env.WHATSAPP_ACCESS_TOKEN,
+  devPhoneId: process.env.WHATSAPP_PHONE_NUMBER_ID,
+});
+
 export const googleEnv = () => ({
   clientId: process.env.GOOGLE_BUSINESS_CLIENT_ID,
   clientSecret: process.env.GOOGLE_BUSINESS_CLIENT_SECRET,

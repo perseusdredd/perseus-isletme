@@ -19,7 +19,7 @@ function pick<T>(a: T[]): T {
   return a[Math.floor(Math.random() * a.length)];
 }
 
-export function fakeMessage(kind: "GOOGLE" | "INSTAGRAM" | "MOCK" = "MOCK"): ExternalMessage {
+export function fakeMessage(kind: "GOOGLE" | "INSTAGRAM" | "WHATSAPP" | "MOCK" = "MOCK"): ExternalMessage {
   const name = pick(people);
   const k = kind === "MOCK" ? pick<"GOOGLE" | "INSTAGRAM">(["GOOGLE", "INSTAGRAM"]) : kind;
   if (k === "GOOGLE") {
@@ -32,6 +32,8 @@ export function fakeMessage(kind: "GOOGLE" | "INSTAGRAM" | "MOCK" = "MOCK"): Ext
       rating: r.rating,
     };
   }
+  if (k === "WHATSAPP")
+    return { externalConversationId: `mock-wa-${name}`, contactName: name, subject: "WhatsApp", body: pick(dms) };
   return { externalConversationId: `mock-ig-${name}`, contactName: name, subject: "Instagram DM", body: pick(dms) };
 }
 

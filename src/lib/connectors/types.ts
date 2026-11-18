@@ -1,4 +1,4 @@
-export type ChannelKind = "MOCK" | "INSTAGRAM" | "GOOGLE";
+export type ChannelKind = "MOCK" | "INSTAGRAM" | "GOOGLE" | "WHATSAPP";
 
 export type ExternalMessage = {
   externalConversationId: string;

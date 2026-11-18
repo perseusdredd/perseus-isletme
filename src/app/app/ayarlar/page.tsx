@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getBusiness } from "@/app/api/inbox/session";
 import { db } from "@/lib/db";
 import { isLiveConfigured } from "@/lib/connectors/config";
-import { disconnectChannel, enableMockChannel, syncGoogleReviews } from "@/lib/channel-actions";
+import { connectWhatsapp, disconnectChannel, enableMockChannel, syncGoogleReviews } from "@/lib/channel-actions";
 
 const messages: Record<string, string> = {
   bagli: "Kanal bağlandı.",
@@ -11,6 +11,8 @@ const messages: Record<string, string> = {
   kesildi: "Bağlantı kesildi.",
   iptal: "Yetkilendirme iptal edildi.",
   hata: "Bağlantı kurulamadı. Anahtarları ve yönlendirme adresini kontrol edin.",
+  eksik: "Phone Number ID ve erişim anahtarı gerekli.",
+  kullanimda: "Bu WhatsApp numarası başka bir işletmeye bağlı.",
   "konum-yok": "Hesap bağlandı ama Google işletme konumu bulunamadı.",
 };
 
@@ -25,6 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
   const defs = [
     { type: "INSTAGRAM" as const, slug: "instagram", title: "Instagram DM", desc: "Gelen direkt mesajlar. Yanıt, son mesajdan sonra 24 saat içinde gönderilebilir." },
+    { type: "WHATSAPP" as const, slug: "whatsapp", title: "WhatsApp", desc: "WhatsApp Business (Cloud API) mesajları. Yanıt, müşterinin son mesajından sonra 24 saat içinde gönderilebilir." },
     { type: "GOOGLE" as const, slug: "google", title: "Google İşletme Profili", desc: "Google yorumlarını listeler ve yorumlara yanıt gönderir." },
   ];
 
@@ -50,7 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <div className="grid gap-4 md:grid-cols-2">
           {defs.map((d) => {
             const ch = channels.find((c) => c.type === d.type);
-            const live = isLiveConfigured(d.type);
+            const live = d.type === "WHATSAPP" ? true : isLiveConfigured(d.type);
             const connected = Boolean(ch?.active && ch.accessToken);
             const mockOn = Boolean(ch?.active && !ch.accessToken);
             return (
@@ -76,12 +79,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                   </p>
                 )}
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                  {live && !connected && (
+                  {d.type === "WHATSAPP" && !connected && (
+                    <form action={connectWhatsapp} className="w-full space-y-2">
+                      <input name="phoneNumberId" inputMode="numeric" placeholder="Phone Number ID" required className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+                      <input name="accessToken" type="password" autoComplete="off" placeholder="Kalıcı erişim anahtarı" required className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+                      <button className={primary}>WhatsApp numarasını bağla</button>
+                    </form>
+                  )}
+                  {d.type !== "WHATSAPP" && live && !connected && (
                     <a href={`/api/connect/${d.slug}/start`} className={primary}>
                       {d.title} hesabını bağla
                     </a>
                   )}
-                  {!live && !mockOn && (
+                  {d.type !== "WHATSAPP" && !live && !mockOn && (
                     <form action={enableMockChannel}>
                       <input type="hidden" name="type" value={d.type} />
                       <button className={`${primary} sm:w-auto`}>Mock modda aç</button>

@@ -7,7 +7,7 @@ import { generateDraft } from "./draft";
 
 /** Kanala gore hangi modulun ajani calisir. Reklam modulunde gelen mesaj yoktur. */
 export function moduleForChannel(c: ChannelKind): ModuleKind {
-  return c === "INSTAGRAM" ? "SOCIAL" : "REVIEWS";
+  return c === "INSTAGRAM" || c === "WHATSAPP" ? "SOCIAL" : "REVIEWS";
 }
 
 async function ensureModule(businessId: string, type: ModuleKind) {

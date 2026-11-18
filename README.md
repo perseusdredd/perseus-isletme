@@ -63,3 +63,13 @@ Google yorumlari webhook ile gelmez; Ayarlar'daki "Yorumlari simdi cek" duzenli 
 ## Guvenlik
 
 Gizli anahtarlar `.env` icinde kalir, repoya girmez. Kanal tokenlari veritabaninda saklanir; uretimde veritabani sifrelemesi veya alan duzeyinde sifreleme onerilir.
+
+## WhatsApp (Cloud API)
+
+1. developers.facebook.com > Uygulama olustur > "Business" > WhatsApp urunu ekleyin. Test numarasi hemen kullanilabilir; app review gerekmez.
+2. Business Settings > System Users ile kalici erisim anahtari uretin (`whatsapp_business_messaging`, `whatsapp_business_management`).
+3. Ortam degiskenleri: `WHATSAPP_APP_SECRET` (uygulama sirri, webhook imzasi), `WHATSAPP_VERIFY_TOKEN` (bos ise `WEBHOOK_SECRET`).
+4. Webhooks > WhatsApp: callback `{APP_URL}/api/webhooks/whatsapp`, verify token yukaridaki deger, `messages` alanina abone olun.
+5. Uygulamada Ayarlar > WhatsApp: Phone Number ID ve erisim anahtarini girin. Anahtar Graph API ile dogrulanir.
+
+Kural: serbest metin yaniti musterinin son mesajindan sonra 24 saat icinde gonderilebilir; sonrasi icin sablon mesaj gerekir (henuz yok).

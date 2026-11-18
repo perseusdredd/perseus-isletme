@@ -3,15 +3,20 @@ import { db } from "@/lib/db";
 import { getConnector, type ChannelKind } from "@/lib/connectors";
 import { ingestMessage } from "@/lib/connectors/service";
 import { verifyMetaSignature, verifyWebhookChallenge } from "@/lib/connectors/instagram";
-import { instagramEnv } from "@/lib/connectors/config";
+import { instagramEnv, whatsappEnv } from "@/lib/connectors/config";
+import { verifyWhatsappSignature, verifyWhatsappChallenge, phoneNumberIds, parseWhatsapp } from "@/lib/connectors/whatsapp";
 
-const kinds: Record<string, ChannelKind> = { mock: "MOCK", instagram: "INSTAGRAM", google: "GOOGLE" };
+const kinds: Record<string, ChannelKind> = { mock: "MOCK", instagram: "INSTAGRAM", whatsapp: "WHATSAPP", google: "GOOGLE" };
 
 // Meta webhook dogrulama el sikismasi: GET ?hub.mode=subscribe&hub.verify_token=...&hub.challenge=...
 export async function GET(req: Request, { params }: { params: Promise<{ channel: string }> }) {
   const { channel } = await params;
   if (channel === "instagram") {
     const challenge = verifyWebhookChallenge(new URL(req.url).searchParams);
+    if (challenge !== null) return new Response(challenge, { status: 200 });
+  }
+  if (channel === "whatsapp") {
+    const challenge = verifyWhatsappChallenge(new URL(req.url).searchParams);
     if (challenge !== null) return new Response(challenge, { status: 200 });
   }
   return NextResponse.json({ error: "Gecersiz" }, { status: 403 });
@@ -34,7 +39,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ channel
     /* bos govde */
   }
 
-  if (kind === "INSTAGRAM" && instagramEnv().appSecret) {
+  const waLive = kind === "WHATSAPP" && Boolean(whatsappEnv().appSecret);
+  if (waLive) {
+    if (!verifyWhatsappSignature(raw, req.headers.get("x-hub-signature-256")))
+      return NextResponse.json({ error: "İmza geçersiz" }, { status: 401 });
+  } else if (kind === "INSTAGRAM" && instagramEnv().appSecret) {
     if (!verifyMetaSignature(raw, req.headers.get("x-hub-signature-256")))
       return NextResponse.json({ error: "İmza geçersiz" }, { status: 401 });
   } else {
@@ -59,6 +68,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ channel
       total += msgs.length;
     }
     return NextResponse.json({ ok: true, count: total }); // Meta 200 bekler
+  }
+
+  if (waLive) {
+    // Her is numarasi (phone_number_id) bir kanala eslenir; baska numaralarin mesaji karismaz.
+    for (const pid of phoneNumberIds(payload)) {
+      const ch = await db.channel.findFirst({ where: { type: "WHATSAPP", externalId: pid, active: true } });
+      if (!ch) continue;
+      const msgs = parseWhatsapp(payload, pid);
+      for (const m of msgs) await ingestMessage(ch.businessId, ch.id, m);
+      total += msgs.length;
+    }
+    return NextResponse.json({ ok: true, count: total });
   }
 
   const channelId = new URL(req.url).searchParams.get("channelId");

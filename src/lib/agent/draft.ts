@@ -4,7 +4,7 @@ export const AGENT_MODEL = "claude-sonnet-5-5";
 
 export type DraftInput = {
   business: { name: string; category: string; city: string; description?: string | null; tone: string; phone?: string | null };
-  channel: "MOCK" | "INSTAGRAM" | "GOOGLE";
+  channel: "MOCK" | "INSTAGRAM" | "GOOGLE" | "WHATSAPP";
   contactName: string;
   subject?: string | null;
   /** Eskiden yeniye; son gelen kayit cevaplanacak mesajdir. */
@@ -59,7 +59,7 @@ export function mockDraft(i: DraftInput): string {
 function systemPrompt(i: DraftInput) {
   const b = i.business;
   const kanal =
-    i.channel === "GOOGLE" ? "Google yorumu yanıtı (herkese açık)" : i.channel === "INSTAGRAM" ? "Instagram DM" : "Genel mesaj";
+    i.channel === "GOOGLE" ? "Google yorumu yanıtı (herkese açık)" : i.channel === "INSTAGRAM" ? "Instagram DM" : i.channel === "WHATSAPP" ? "WhatsApp mesajı" : "Genel mesaj";
   return [
     `Sen "${b.name}" işletmesinin (${b.category}, ${b.city}) müşteri iletişimi asistanısın.`,
     b.description ? `İşletme hakkında: ${b.description}` : "",

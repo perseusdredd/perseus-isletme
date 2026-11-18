@@ -8,7 +8,7 @@
  */
 
 export type ModuleKind = "REVIEWS" | "SOCIAL" | "ADS";
-export type ChannelKind = "MOCK" | "INSTAGRAM" | "GOOGLE";
+export type ChannelKind = "MOCK" | "INSTAGRAM" | "GOOGLE" | "WHATSAPP";
 export type Outcome = "approved" | "rejected" | "failed";
 export type ActionPlan = "suggest" | "approval" | "auto";
 

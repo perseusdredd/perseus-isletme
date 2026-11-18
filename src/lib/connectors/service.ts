@@ -5,7 +5,7 @@ import type { ChannelKind, ExternalMessage } from "./types";
 export async function ensureChannel(businessId: string, type: ChannelKind) {
   const found = await db.channel.findFirst({ where: { businessId, type } });
   if (found) return found;
-  const label = { MOCK: "Demo", INSTAGRAM: "Instagram", GOOGLE: "Google Yorumları" }[type];
+  const label = { MOCK: "Demo", INSTAGRAM: "Instagram", GOOGLE: "Google Yorumları", WHATSAPP: "WhatsApp" }[type];
   return db.channel.create({ data: { businessId, type, label } });
 }
 

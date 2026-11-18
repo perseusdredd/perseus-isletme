@@ -16,6 +16,7 @@ enum ChannelType {
   MOCK
   INSTAGRAM
   GOOGLE
+  WHATSAPP
 }
 enum MessageDirection {
   INBOUND

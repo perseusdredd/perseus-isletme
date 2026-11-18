@@ -45,3 +45,42 @@ test("Instagram webhook ayristirma: echo atlanir", () => {
   assert.equal(out.length, 1);
   assert.equal(out[0].body, "selam");
 });
+
+import { createHmac as hmac } from "node:crypto";
+import { parseWhatsapp, phoneNumberIds, verifyWhatsappSignature, verifyWhatsappChallenge, withinWhatsappWindow } from "./whatsapp";
+
+const waPayload = {
+  entry: [{ changes: [{ value: {
+    metadata: { phone_number_id: "111" },
+    contacts: [{ wa_id: "905551112233", profile: { name: "Ali" } }],
+    messages: [
+      { from: "905551112233", timestamp: "1767225600", type: "text", text: { body: "Merhaba" } },
+      { from: "905551112233", type: "image" },
+    ],
+  } }] }],
+};
+
+test("WhatsApp webhook ayristirma", () => {
+  const m = parseWhatsapp(waPayload);
+  assert.equal(m.length, 1);
+  assert.equal(m[0].externalConversationId, "905551112233");
+  assert.equal(m[0].contactName, "Ali");
+  assert.equal(m[0].body, "Merhaba");
+  assert.deepEqual(phoneNumberIds(waPayload), ["111"]);
+  assert.equal(parseWhatsapp(waPayload, "999").length, 0);
+});
+
+test("WhatsApp imza, challenge ve 24 saat", () => {
+  process.env.WHATSAPP_APP_SECRET = "s";
+  process.env.WHATSAPP_VERIFY_TOKEN = "tok";
+  const raw = JSON.stringify(waPayload);
+  const sig = "sha256=" + hmac("sha256", "s").update(raw).digest("hex");
+  assert.equal(verifyWhatsappSignature(raw, sig), true);
+  assert.equal(verifyWhatsappSignature(raw + "x", sig), false);
+  assert.equal(verifyWhatsappSignature(raw, null), false);
+  const ok = new URLSearchParams({ "hub.mode": "subscribe", "hub.verify_token": "tok", "hub.challenge": "42" });
+  assert.equal(verifyWhatsappChallenge(ok), "42");
+  const now = new Date("2026-01-02T12:00:00Z");
+  assert.equal(withinWhatsappWindow(new Date("2026-01-01T13:00:00Z"), now), true);
+  assert.equal(withinWhatsappWindow(new Date("2026-01-01T11:00:00Z"), now), false);
+});

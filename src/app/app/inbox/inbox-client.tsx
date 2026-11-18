@@ -7,7 +7,7 @@ type Conv = {
   id: string;
   contactName: string;
   subject: string | null;
-  channel: "MOCK" | "INSTAGRAM" | "GOOGLE";
+  channel: "MOCK" | "INSTAGRAM" | "GOOGLE" | "WHATSAPP";
   channelLabel: string;
   lastMessageAt: string;
   preview: string;
@@ -31,6 +31,7 @@ const SEEN_KEY = "perseus-inbox-seen";
 const channelMeta = {
   GOOGLE: { icon: "G", cls: "bg-blue-100 text-blue-700", name: "Google" },
   INSTAGRAM: { icon: "IG", cls: "bg-pink-100 text-pink-700", name: "Instagram" },
+  WHATSAPP: { icon: "WA", cls: "bg-green-100 text-green-700", name: "WhatsApp" },
   MOCK: { icon: "D", cls: "bg-neutral-200 text-neutral-700", name: "Demo" },
 } as const;
 
