@@ -61,6 +61,8 @@ export function SiteFooter() {
         <div className="flex gap-5 text-sm">
           <Link href="/giris">Giriş</Link>
           <Link href="/kayit">Kayıt ol</Link>
+          <Link href="/gizlilik">Gizlilik</Link>
+          <Link href="/veri-silme">Veri silme</Link>
         </div>
       </div>
     </footer>
