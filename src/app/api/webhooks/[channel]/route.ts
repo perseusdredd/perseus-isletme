@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getConnector, type ChannelKind } from "@/lib/connectors";
 import { ingestMessage } from "@/lib/connectors/service";
-import { verifyMetaSignature, verifyWebhookChallenge } from "@/lib/connectors/instagram";
+import { verifyMetaSignature, verifyWebhookChallenge, fetchInstagramContactName } from "@/lib/connectors/instagram";
 import { instagramEnv, whatsappEnv } from "@/lib/connectors/config";
 import { verifyWhatsappSignature, verifyWhatsappChallenge, phoneNumberIds, parseWhatsapp } from "@/lib/connectors/whatsapp";
 
@@ -64,7 +64,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ channel
       const ch = e.id ? await db.channel.findFirst({ where: { type: "INSTAGRAM", externalId: String(e.id) } }) : null;
       if (!ch) continue;
       const msgs = connector.parseWebhook({ entry: [e] });
-      for (const m of msgs) await ingestMessage(ch.businessId, ch.id, m);
+      for (const m of msgs) {
+        // Webhook yalnizca gonderen kimligini verir; gercek adi Graph API'den al (yoksa yer tutucu kalir).
+        const existing = await db.conversation.findFirst({
+          where: { channelId: ch.id, externalId: m.externalConversationId },
+          select: { id: true, contactName: true },
+        });
+        if (!existing || /^Instagram \d{4}$/.test(existing.contactName ?? "")) {
+          const name = await fetchInstagramContactName(ch.accessToken, m.externalConversationId);
+          if (name) {
+            m.contactName = name;
+            if (existing) await db.conversation.update({ where: { id: existing.id }, data: { contactName: name } });
+          }
+        }
+        await ingestMessage(ch.businessId, ch.id, m);
+      }
       total += msgs.length;
     }
     return NextResponse.json({ ok: true, count: total }); // Meta 200 bekler

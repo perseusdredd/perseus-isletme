@@ -47,6 +47,21 @@ async function findInstagramAccount(token: string): Promise<IgAccount | null> {
   }
 }
 
+/** Mesajı atan kişinin görünen adı: "Ad (@kullanici)" ya da "@kullanici". Bulunamazsa null. */
+export async function fetchInstagramContactName(token: string | null | undefined, igsid: string): Promise<string | null> {
+  if (!token) return null;
+  try {
+    const r = await fetch(`${GRAPH}/${igsid}?${new URLSearchParams({ fields: "name,username", access_token: token })}`);
+    if (!r.ok) return null;
+    const j = (await r.json()) as { name?: string; username?: string };
+    if (j.name && j.username) return `${j.name} (@${j.username})`;
+    if (j.username) return `@${j.username}`;
+    return j.name ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Hesabı uygulamanın mesaj webhook'una abone eder (DM'lerin gelmesi için gerekli). */
 async function subscribeInstagramWebhooks(igId: string, token: string): Promise<void> {
   try {
