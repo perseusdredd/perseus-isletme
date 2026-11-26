@@ -24,6 +24,53 @@ export function instagramAuthUrl(state: string): string | null {
   return `https://www.facebook.com/dialog/oauth?${q}`;
 }
 
+type IgAccount = { userId: string; username?: string };
+
+/** Token'a yetki verilen Instagram hesabını bulur; Meta'nın farklı yanıt biçimleri için sırayla dener. */
+async function findInstagramAccount(token: string, appId: string, appSecret: string): Promise<IgAccount | null> {
+  const get = async (path: string, params: Record<string, string> = {}) => {
+    const r = await fetch(`${GRAPH}/${path}?${new URLSearchParams({ ...params, access_token: token })}`);
+    const text = await r.text();
+    if (!r.ok) console.error(`[instagram] ${path.replace(/\d{6,}/g, "#")} ${r.status}`, text.slice(0, 200));
+    try {
+      return r.ok ? (JSON.parse(text) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  };
+  type Row = { id?: string; username?: string; instagram_business_account?: { id?: string; username?: string } };
+  const pick = (rows: unknown): IgAccount | null => {
+    const r = (rows as { data?: Row[] } | null)?.data?.[0];
+    const ig = r?.instagram_business_account ?? r;
+    return ig?.id ? { userId: String(ig.id), username: ig.username } : null;
+  };
+
+  // 1) debug_token granular_scopes -> target_ids
+  const d = await fetch(`${GRAPH}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${appId}|${appSecret}` })}`);
+  if (d.ok) {
+    const dj = (await d.json()) as { data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } };
+    const sc = dj.data?.granular_scopes ?? [];
+    const id = (sc.find((x) => x.scope === "instagram_manage_messages") ?? sc.find((x) => x.scope === "instagram_basic"))?.target_ids?.[0];
+    if (id) {
+      const me = await get(id, { fields: "username" });
+      return { userId: id, username: (me as { username?: string } | null)?.username };
+    }
+  }
+  // 2) Sayfa uzerinden bagli Instagram hesabi
+  const viaPages = pick(await get("me/accounts", { fields: "instagram_business_account{id,username}" }));
+  if (viaPages) return viaPages;
+  // 3) Is portfoyu uzerinden
+  const biz = (await get("me/businesses", { fields: "id" })) as { data?: { id: string }[] } | null;
+  for (const b of biz?.data ?? []) {
+    for (const edge of ["instagram_accounts", "owned_instagram_accounts"]) {
+      const r = pick(await get(`${b.id}/${edge}`, { fields: "id,username" }));
+      if (r) return r;
+    }
+  }
+  console.error("[instagram] hesap bulunamadı");
+  return null;
+}
+
 /** code -> sistem kullanıcısı token'ı (süresiz) + yetki verilen Instagram hesabı. */
 export async function exchangeInstagramCode(
   code: string,
@@ -46,24 +93,9 @@ export async function exchangeInstagramCode(
     const t = (await r.json()) as { access_token?: string; expires_in?: number };
     if (!t.access_token) return { ok: false, error: "Token alınamadı" };
     const token = t.access_token;
-    // Yetki verilen Instagram hesabı: debug_token -> granular_scopes[].target_ids
-    const d = await fetch(
-      `${GRAPH}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${appId}|${appSecret}` })}`,
-    );
-    const dj = d.ok
-      ? ((await d.json()) as { data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } })
-      : {};
-    const scopes = dj.data?.granular_scopes ?? [];
-    const igScope =
-      scopes.find((x) => x.scope === "instagram_manage_messages") ?? scopes.find((x) => x.scope === "instagram_basic");
-    const userId = igScope?.target_ids?.[0];
-    if (!userId) {
-      console.error("[instagram] hesap bulunamadı; kapsamlar:", JSON.stringify(scopes).slice(0, 300));
-      return { ok: false, error: "Instagram hesabı bulunamadı" };
-    }
-    let username: string | undefined;
-    const me = await fetch(`${GRAPH}/${userId}?${new URLSearchParams({ fields: "username", access_token: token })}`);
-    if (me.ok) username = ((await me.json()) as { username?: string }).username;
+    const found = await findInstagramAccount(token, appId, appSecret);
+    if (!found) return { ok: false, error: "Instagram hesabı bulunamadı" };
+    const { userId, username } = found;
     // Sistem kullanıcısı token'ı süresizdir; expires_in gelirse saklanır.
     const expiresAt = t.expires_in ? new Date(Date.now() + t.expires_in * 1000) : null;
     return { ok: true, token, userId, expiresAt, username };

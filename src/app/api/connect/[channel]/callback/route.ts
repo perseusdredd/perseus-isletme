@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { appUrl } from "@/lib/connectors/config";
 import { getBusiness } from "@/app/api/inbox/session";
 import { db } from "@/lib/db";
 import { exchangeGoogleCode } from "@/lib/connectors/google";
@@ -9,10 +10,10 @@ import { readState } from "@/lib/connectors/state";
 export async function GET(req: Request, { params }: { params: Promise<{ channel: string }> }) {
   const { channel } = await params;
   const u = new URL(req.url);
-  const back = (durum: string) => NextResponse.redirect(new URL(`/app/ayarlar?kanal=${channel}&durum=${durum}`, req.url));
+  const back = (durum: string) => NextResponse.redirect(new URL(`/app/ayarlar?kanal=${channel}&durum=${durum}`, appUrl()));
 
   const b = await getBusiness();
-  if (!b) return NextResponse.redirect(new URL("/giris", req.url));
+  if (!b) return NextResponse.redirect(new URL("/giris", appUrl()));
   if (readState(u.searchParams.get("state")) !== b.id) {
     console.error(`[${channel}] state uyuşmadı`);
     return back("hata");
