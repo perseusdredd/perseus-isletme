@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getBusiness } from "@/app/api/inbox/session";
 import { db } from "@/lib/db";
-import { getConnector } from "@/lib/connectors";
+import { syncGoogleChannel } from "@/lib/connectors/google-sync";
 import { fakeMessage } from "@/lib/connectors/mock";
 import { ensureChannel, ingestMessage } from "@/lib/connectors/service";
 
@@ -46,28 +46,7 @@ export async function disconnectChannel(fd: FormData) {
 export async function syncGoogleReviews() {
   const b = await need();
   const ch = await db.channel.findFirst({ where: { businessId: b.id, type: "GOOGLE", active: true } });
-  let added = 0;
-  if (ch?.accessToken && ch.externalId) {
-    const convs = await getConnector("GOOGLE").listConversations(ch);
-    for (const c of convs) {
-      const exists = await db.conversation.findFirst({
-        where: { businessId: b.id, channelId: ch.id, externalId: c.externalId },
-        select: { id: true },
-      });
-      const first = c.messages.find((m) => m.inbound);
-      const replied = c.messages.some((m) => !m.inbound);
-      if (exists || !first || replied) continue; // yanitlananlar ajana gitmez
-      await ingestMessage(b.id, ch.id, {
-        externalConversationId: c.externalId,
-        contactName: c.contactName,
-        subject: c.subject,
-        body: first.body,
-        rating: first.rating,
-        at: first.at,
-      });
-      added++;
-    }
-  }
+  const added = ch ? await syncGoogleChannel(ch) : 0;
   revalidatePath("/app/ayarlar");
   redirect(`/app/ayarlar?kanal=google&durum=senkron&adet=${added}`);
 }

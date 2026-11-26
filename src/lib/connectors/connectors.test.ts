@@ -99,3 +99,12 @@ test("Instagram Unified login adresi: config_id ile, scope olmadan", () => {
   delete process.env.INSTAGRAM_CONFIG_ID;
   assert.equal(instagramAuthUrl("st"), null);
 });
+
+import { cronAuthorized } from "./google-sync";
+test("cron yetkisi: sır yoksa ya da yanlışsa reddedilir", () => {
+  assert.equal(cronAuthorized("Bearer abc", "abc"), true);
+  assert.equal(cronAuthorized("Bearer yanlis", "abc"), false);
+  assert.equal(cronAuthorized(null, "abc"), false);
+  assert.equal(cronAuthorized("Bearer ", ""), false);
+  assert.equal(cronAuthorized("Bearer undefined", undefined), false);
+});
