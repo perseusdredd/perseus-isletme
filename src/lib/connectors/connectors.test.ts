@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { makeState, readState } from "./state";
-import { verifyMetaSignature, verifyWebhookChallenge, withinReplyWindow, instagramConnector } from "./instagram";
+import { verifyMetaSignature, verifyWebhookChallenge, withinReplyWindow, instagramConnector, instagramAuthUrl } from "./instagram";
 
 test("24 saat penceresi", () => {
   const now = new Date("2026-01-02T12:00:00Z");
@@ -83,4 +83,19 @@ test("WhatsApp imza, challenge ve 24 saat", () => {
   const now = new Date("2026-01-02T12:00:00Z");
   assert.equal(withinWhatsappWindow(new Date("2026-01-01T13:00:00Z"), now), true);
   assert.equal(withinWhatsappWindow(new Date("2026-01-01T11:00:00Z"), now), false);
+});
+
+test("Instagram Unified login adresi: config_id ile, scope olmadan", () => {
+  process.env.INSTAGRAM_APP_ID = "123";
+  process.env.INSTAGRAM_CONFIG_ID = "456";
+  process.env.APP_URL = "https://ornek.test";
+  const u = new URL(instagramAuthUrl("st")!);
+  assert.equal(u.origin + u.pathname, "https://www.facebook.com/dialog/oauth");
+  assert.equal(u.searchParams.get("client_id"), "123");
+  assert.equal(u.searchParams.get("config_id"), "456");
+  assert.equal(u.searchParams.get("override_default_response_type"), "true");
+  assert.equal(u.searchParams.get("redirect_uri"), "https://ornek.test/api/connect/instagram/callback");
+  assert.equal(u.searchParams.has("scope"), false);
+  delete process.env.INSTAGRAM_CONFIG_ID;
+  assert.equal(instagramAuthUrl("st"), null);
 });

@@ -3,62 +3,63 @@ import { db } from "@/lib/db";
 import type { Connector, ExternalMessage } from "./types";
 import { instagramEnv, redirectUri } from "./config";
 
-const GRAPH = "https://graph.instagram.com/v21.0";
+const GRAPH = "https://graph.facebook.com/v21.0";
 export const IG_WINDOW_MS = 24 * 60 * 60 * 1000;
-export const IG_SCOPES = ["instagram_business_basic", "instagram_business_manage_messages"];
 
-/** Meta OAuth yetkilendirme adresi (Instagram Login). */
+/**
+ * Meta yetkilendirme adresi: Instagram API (Unified login = Facebook Login for Business).
+ * Kapsamlar INSTAGRAM_CONFIG_ID yapılandırmasında tanımlı; config_id verilince scope gönderilmez.
+ */
 export function instagramAuthUrl(state: string): string | null {
-  const { appId } = instagramEnv();
-  if (!appId) return null;
+  const { appId, configId } = instagramEnv();
+  if (!appId || !configId) return null;
   const q = new URLSearchParams({
     client_id: appId,
+    config_id: configId,
     redirect_uri: redirectUri("instagram"),
     response_type: "code",
-    scope: IG_SCOPES.join(","),
+    override_default_response_type: "true",
     state,
   });
-  return `https://www.instagram.com/oauth/authorize?${q}`;
+  return `https://www.facebook.com/dialog/oauth?${q}`;
 }
 
-/** code -> kisa omurlu token -> uzun omurlu (60 gun) token. */
+/** code -> sistem kullanıcısı token'ı (süresiz) + yetki verilen Instagram hesabı. */
 export async function exchangeInstagramCode(
   code: string,
-): Promise<{ ok: true; token: string; userId: string; expiresAt: Date; username?: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; token: string; userId: string; expiresAt: Date | null; username?: string } | { ok: false; error: string }> {
   const { appId, appSecret } = instagramEnv();
   if (!appId || !appSecret) return { ok: false, error: "Instagram uygulama anahtarları yok" };
   try {
-    const r = await fetch("https://api.instagram.com/oauth/access_token", {
-      method: "POST",
-      body: new URLSearchParams({
+    const r = await fetch(
+      `${GRAPH}/oauth/access_token?${new URLSearchParams({
         client_id: appId,
         client_secret: appSecret,
-        grant_type: "authorization_code",
         redirect_uri: redirectUri("instagram"),
         code,
-      }),
-    });
-    if (!r.ok) return { ok: false, error: `Instagram token ${r.status}` };
-    const short = (await r.json()) as { access_token?: string; user_id?: string | number };
-    if (!short.access_token) return { ok: false, error: "Token alınamadı" };
-    const l = await fetch(
-      `https://graph.instagram.com/access_token?${new URLSearchParams({
-        grant_type: "ig_exchange_token",
-        client_secret: appSecret,
-        access_token: short.access_token,
       })}`,
     );
-    const long = l.ok ? ((await l.json()) as { access_token?: string; expires_in?: number }) : {};
-    const token = long.access_token ?? short.access_token;
-    const expiresAt = new Date(Date.now() + (long.expires_in ?? 3600) * 1000);
-    let userId = String(short.user_id ?? "");
+    if (!r.ok) return { ok: false, error: `Instagram token ${r.status}` };
+    const t = (await r.json()) as { access_token?: string; expires_in?: number };
+    if (!t.access_token) return { ok: false, error: "Token alınamadı" };
+    const token = t.access_token;
+    // Yetki verilen Instagram hesabı: debug_token -> granular_scopes[].target_ids
+    const d = await fetch(
+      `${GRAPH}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${appId}|${appSecret}` })}`,
+    );
+    const dj = d.ok
+      ? ((await d.json()) as { data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } })
+      : {};
+    const scopes = dj.data?.granular_scopes ?? [];
+    const igScope =
+      scopes.find((x) => x.scope === "instagram_manage_messages") ?? scopes.find((x) => x.scope === "instagram_basic");
+    const userId = igScope?.target_ids?.[0];
+    if (!userId) return { ok: false, error: "Instagram hesabı bulunamadı" };
     let username: string | undefined;
-    const me = await fetch(`${GRAPH}/me?fields=user_id,username`, { headers: { authorization: `Bearer ${token}` } });
-    if (me.ok) {
-      const j = (await me.json()) as { user_id?: string; username?: string; id?: string };
-      userId = String(j.user_id ?? j.id ?? userId);
-      username = j.username;
-    }
+    const me = await fetch(`${GRAPH}/${userId}?${new URLSearchParams({ fields: "username", access_token: token })}`);
+    if (me.ok) username = ((await me.json()) as { username?: string }).username;
+    // Sistem kullanıcısı token'ı süresizdir; expires_in gelirse saklanır.
+    const expiresAt = t.expires_in ? new Date(Date.now() + t.expires_in * 1000) : null;
     return { ok: true, token, userId, expiresAt, username };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Instagram bağlantı hatası" };
@@ -109,7 +110,7 @@ export const instagramConnector: Connector = {
     const token = row?.accessToken ?? instagramEnv().devToken;
     if (!token || !conv.externalId) return { ok: true, externalId: `ig-sim-${Date.now()}` }; // mock mod
     try {
-      const r = await fetch(`${GRAPH}/me/messages`, {
+      const r = await fetch(`${GRAPH}/${channel.externalId ?? "me"}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({ recipient: { id: conv.externalId }, message: { text: body } }),

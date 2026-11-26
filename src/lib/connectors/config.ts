@@ -5,6 +5,7 @@ export const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").rep
 export const instagramEnv = () => ({
   appId: process.env.INSTAGRAM_APP_ID,
   appSecret: process.env.INSTAGRAM_APP_SECRET,
+  configId: process.env.INSTAGRAM_CONFIG_ID,
   verifyToken: process.env.INSTAGRAM_VERIFY_TOKEN ?? process.env.WEBHOOK_SECRET,
   devToken: process.env.INSTAGRAM_ACCESS_TOKEN,
 });
@@ -25,7 +26,7 @@ export const googleEnv = () => ({
 export function isLiveConfigured(type: ChannelKind): boolean {
   if (type === "INSTAGRAM") {
     const e = instagramEnv();
-    return Boolean(e.appId && e.appSecret);
+    return Boolean(e.appId && e.appSecret && e.configId);
   }
   if (type === "GOOGLE") {
     const e = googleEnv();
