@@ -26,61 +26,38 @@ export function instagramAuthUrl(state: string): string | null {
 
 type IgAccount = { userId: string; username?: string };
 
-/** Token'a yetki verilen Instagram hesabını bulur; Meta'nın farklı yanıt biçimleri için sırayla dener. */
-async function findInstagramAccount(token: string, appId: string, appSecret: string): Promise<IgAccount | null> {
-  const get = async (path: string, params: Record<string, string> = {}) => {
-    const r = await fetch(`${GRAPH}/${path}?${new URLSearchParams({ ...params, access_token: token })}`);
-    const text = await r.text();
-    console.error(`[instagram] ${path.replace(/\d{6,}/g, "#")} ${r.status}`, text.slice(0, 300));
-    try {
-      return r.ok ? (JSON.parse(text) as Record<string, unknown>) : null;
-    } catch {
+/** Token'a atanmış Instagram hesabını bulur (sistem kullanıcısı token'ı: assigned_instagram_accounts). */
+async function findInstagramAccount(token: string): Promise<IgAccount | null> {
+  try {
+    const r = await fetch(`${GRAPH}/me/assigned_instagram_accounts?${new URLSearchParams({ fields: "id,username", access_token: token })}`);
+    if (!r.ok) {
+      console.error("[instagram] hesap listesi", r.status, (await r.text()).slice(0, 200));
       return null;
     }
-  };
-  type Row = { id?: string; username?: string; instagram_business_account?: { id?: string; username?: string } };
-  const pick = (rows: unknown): IgAccount | null => {
-    const r = (rows as { data?: Row[] } | null)?.data?.[0];
-    const ig = r?.instagram_business_account ?? r;
-    return ig?.id ? { userId: String(ig.id), username: ig.username } : null;
-  };
+    const j = (await r.json()) as { data?: { id?: string; username?: string }[] };
+    const ig = j.data?.[0];
+    if (!ig?.id) {
+      console.error("[instagram] token'a atanmış Instagram hesabı yok");
+      return null;
+    }
+    return { userId: String(ig.id), username: ig.username };
+  } catch (e) {
+    console.error("[instagram] hesap tespiti", e);
+    return null;
+  }
+}
 
-  // 1) debug_token granular_scopes -> target_ids
-  const d = await fetch(`${GRAPH}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${appId}|${appSecret}` })}`);
-  if (d.ok) {
-    const dj = (await d.json()) as { data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } };
-    console.error("[instagram] debug_token", JSON.stringify(dj.data ?? {}).slice(0, 600));
-    const sc = dj.data?.granular_scopes ?? [];
-    const id = (sc.find((x) => x.scope === "instagram_manage_messages") ?? sc.find((x) => x.scope === "instagram_basic"))?.target_ids?.[0];
-    if (id) {
-      const me = await get(id, { fields: "username" });
-      return { userId: id, username: (me as { username?: string } | null)?.username };
-    }
+/** Hesabı uygulamanın mesaj webhook'una abone eder (DM'lerin gelmesi için gerekli). */
+async function subscribeInstagramWebhooks(igId: string, token: string): Promise<void> {
+  try {
+    const r = await fetch(`${GRAPH}/${igId}/subscribed_apps`, {
+      method: "POST",
+      body: new URLSearchParams({ subscribed_fields: "messages", access_token: token }),
+    });
+    if (!r.ok) console.error("[instagram] webhook aboneliği", r.status, (await r.text()).slice(0, 200));
+  } catch (e) {
+    console.error("[instagram] webhook aboneliği", e);
   }
-  // 2) Sayfa uzerinden bagli Instagram hesabi
-  const viaPages = pick(await get("me/accounts", { fields: "instagram_business_account{id,username}" }));
-  if (viaPages) return viaPages;
-  // 2b) Diger olasi uclar (teshis icin yanitlar gunluge yazilir)
-  for (const [path, params] of [
-    ["me", { fields: "id,name" }],
-    ["me/permissions", {}],
-    ["me/assigned_instagram_accounts", { fields: "id,username" }],
-    ["me/instagram_accounts", { fields: "id,username" }],
-    ["me/granular_scopes", {}],
-  ] as [string, Record<string, string>][]) {
-    const r = pick(await get(path, params));
-    if (r) return r;
-  }
-  // 3) Is portfoyu uzerinden
-  const biz = (await get("me/businesses", { fields: "id" })) as { data?: { id: string }[] } | null;
-  for (const b of biz?.data ?? []) {
-    for (const edge of ["instagram_accounts", "owned_instagram_accounts"]) {
-      const r = pick(await get(`${b.id}/${edge}`, { fields: "id,username" }));
-      if (r) return r;
-    }
-  }
-  console.error("[instagram] hesap bulunamadı");
-  return null;
 }
 
 /** code -> sistem kullanıcısı token'ı (süresiz) + yetki verilen Instagram hesabı. */
@@ -105,9 +82,10 @@ export async function exchangeInstagramCode(
     const t = (await r.json()) as { access_token?: string; expires_in?: number };
     if (!t.access_token) return { ok: false, error: "Token alınamadı" };
     const token = t.access_token;
-    const found = await findInstagramAccount(token, appId, appSecret);
+    const found = await findInstagramAccount(token);
     if (!found) return { ok: false, error: "Instagram hesabı bulunamadı" };
     const { userId, username } = found;
+    await subscribeInstagramWebhooks(userId, token);
     // Sistem kullanıcısı token'ı süresizdir; expires_in gelirse saklanır.
     const expiresAt = t.expires_in ? new Date(Date.now() + t.expires_in * 1000) : null;
     return { ok: true, token, userId, expiresAt, username };
