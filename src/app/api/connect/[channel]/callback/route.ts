@@ -13,9 +13,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ channel:
 
   const b = await getBusiness();
   if (!b) return NextResponse.redirect(new URL("/giris", req.url));
-  if (readState(u.searchParams.get("state")) !== b.id) return back("hata");
+  if (readState(u.searchParams.get("state")) !== b.id) {
+    console.error(`[${channel}] state uyuşmadı`);
+    return back("hata");
+  }
   const code = u.searchParams.get("code");
-  if (!code || u.searchParams.get("error")) return back("iptal");
+  if (!code || u.searchParams.get("error")) {
+    console.error(`[${channel}] iptal/hata:`, u.searchParams.get("error"), u.searchParams.get("error_reason"), u.searchParams.get("error_description"));
+    return back("iptal");
+  }
 
   if (channel === "instagram") {
     const r = await exchangeInstagramCode(code);

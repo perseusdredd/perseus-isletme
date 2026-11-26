@@ -39,7 +39,10 @@ export async function exchangeInstagramCode(
         code,
       })}`,
     );
-    if (!r.ok) return { ok: false, error: `Instagram token ${r.status}` };
+    if (!r.ok) {
+      console.error("[instagram] token değişimi", r.status, (await r.text()).slice(0, 300));
+      return { ok: false, error: `Instagram token ${r.status}` };
+    }
     const t = (await r.json()) as { access_token?: string; expires_in?: number };
     if (!t.access_token) return { ok: false, error: "Token alınamadı" };
     const token = t.access_token;
@@ -54,7 +57,10 @@ export async function exchangeInstagramCode(
     const igScope =
       scopes.find((x) => x.scope === "instagram_manage_messages") ?? scopes.find((x) => x.scope === "instagram_basic");
     const userId = igScope?.target_ids?.[0];
-    if (!userId) return { ok: false, error: "Instagram hesabı bulunamadı" };
+    if (!userId) {
+      console.error("[instagram] hesap bulunamadı; kapsamlar:", JSON.stringify(scopes).slice(0, 300));
+      return { ok: false, error: "Instagram hesabı bulunamadı" };
+    }
     let username: string | undefined;
     const me = await fetch(`${GRAPH}/${userId}?${new URLSearchParams({ fields: "username", access_token: token })}`);
     if (me.ok) username = ((await me.json()) as { username?: string }).username;
@@ -62,6 +68,7 @@ export async function exchangeInstagramCode(
     const expiresAt = t.expires_in ? new Date(Date.now() + t.expires_in * 1000) : null;
     return { ok: true, token, userId, expiresAt, username };
   } catch (e) {
+    console.error("[instagram] bağlantı hatası", e);
     return { ok: false, error: e instanceof Error ? e.message : "Instagram bağlantı hatası" };
   }
 }
