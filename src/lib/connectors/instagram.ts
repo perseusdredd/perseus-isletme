@@ -31,7 +31,7 @@ async function findInstagramAccount(token: string, appId: string, appSecret: str
   const get = async (path: string, params: Record<string, string> = {}) => {
     const r = await fetch(`${GRAPH}/${path}?${new URLSearchParams({ ...params, access_token: token })}`);
     const text = await r.text();
-    if (!r.ok) console.error(`[instagram] ${path.replace(/\d{6,}/g, "#")} ${r.status}`, text.slice(0, 200));
+    console.error(`[instagram] ${path.replace(/\d{6,}/g, "#")} ${r.status}`, text.slice(0, 300));
     try {
       return r.ok ? (JSON.parse(text) as Record<string, unknown>) : null;
     } catch {
@@ -49,6 +49,7 @@ async function findInstagramAccount(token: string, appId: string, appSecret: str
   const d = await fetch(`${GRAPH}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${appId}|${appSecret}` })}`);
   if (d.ok) {
     const dj = (await d.json()) as { data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } };
+    console.error("[instagram] debug_token", JSON.stringify(dj.data ?? {}).slice(0, 600));
     const sc = dj.data?.granular_scopes ?? [];
     const id = (sc.find((x) => x.scope === "instagram_manage_messages") ?? sc.find((x) => x.scope === "instagram_basic"))?.target_ids?.[0];
     if (id) {
@@ -59,6 +60,17 @@ async function findInstagramAccount(token: string, appId: string, appSecret: str
   // 2) Sayfa uzerinden bagli Instagram hesabi
   const viaPages = pick(await get("me/accounts", { fields: "instagram_business_account{id,username}" }));
   if (viaPages) return viaPages;
+  // 2b) Diger olasi uclar (teshis icin yanitlar gunluge yazilir)
+  for (const [path, params] of [
+    ["me", { fields: "id,name" }],
+    ["me/permissions", {}],
+    ["me/assigned_instagram_accounts", { fields: "id,username" }],
+    ["me/instagram_accounts", { fields: "id,username" }],
+    ["me/granular_scopes", {}],
+  ] as [string, Record<string, string>][]) {
+    const r = pick(await get(path, params));
+    if (r) return r;
+  }
   // 3) Is portfoyu uzerinden
   const biz = (await get("me/businesses", { fields: "id" })) as { data?: { id: string }[] } | null;
   for (const b of biz?.data ?? []) {
