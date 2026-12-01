@@ -4,10 +4,11 @@ import { RegisterForm } from "@/components/forms";
 export default function Page() {
   return (
     <>
-      <p className="mb-6 text-sm text-neutral-600">Esnafın yapay zekâ asistanı</p>
+      <h1 className="h-page">Çırağınızı işe alın</h1>
+      <p className="mb-8 mt-2 text-soft">Kayıt ücretsiz, kurulum birkaç dakika.</p>
       <RegisterForm inviteRequired={Boolean(process.env.SIGNUP_CODE)} />
-      <p className="mt-4 text-center text-sm text-neutral-600">
-        Zaten üye misin? <Link href="/giris" className="text-indigo-700 underline">Giriş yap</Link>
+      <p className="mt-6 text-center text-sm text-soft">
+        Zaten üye misiniz? <Link href="/giris" className="font-medium text-ink underline underline-offset-4">Giriş yapın</Link>
       </p>
     </>
   );

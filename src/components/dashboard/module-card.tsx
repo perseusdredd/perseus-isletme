@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LevelBar } from "@/components/app/ui";
 
 const LEVELS = ["", "İzler", "Hazırlar", "Yapar", "Yürütür"];
 
@@ -23,38 +24,29 @@ function ago(d: Date) {
 
 export function ModuleCard({ m }: { m: ModuleCardData }) {
   return (
-    <div className="flex flex-col rounded-xl bg-white p-4 ring-1 ring-neutral-200">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-neutral-500">{m.title}</h2>
-        {m.demo && (
-          <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-500">Demo</span>
-        )}
+    <Link href={m.href} className="card group flex flex-col transition-shadow hover:shadow-[0_0_0_1px_var(--line-2)]">
+      <div className="flex-1 p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-medium text-soft">{m.title}</h2>
+          {m.demo ? (
+            <span className="chip bg-paper text-soft">Yakında</span>
+          ) : m.pending > 0 ? (
+            <span className="chip bg-red text-white">{m.pending} onay</span>
+          ) : null}
+        </div>
+        <p className="mt-3 text-[22px] font-semibold tracking-[-0.04em]">
+          Seviye {m.level} · {LEVELS[m.level]}
+        </p>
+        <div className="mt-3"><LevelBar level={m.level} max={m.maxLevel} /></div>
       </div>
-      <div className="mt-1 text-xl font-semibold">
-        Seviye {m.level}: {LEVELS[m.level]}
-      </div>
-      <div className="mt-2 flex gap-1" aria-label={`Seviye ${m.level} / ${m.maxLevel}`}>
-        {Array.from({ length: m.maxLevel }, (_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < m.level ? "bg-neutral-900" : "bg-neutral-200"}`} />
-        ))}
-      </div>
-      <div className="mt-4 flex items-baseline gap-2">
-        <span className="text-2xl font-bold">{m.pending}</span>
-        <span className="text-sm text-neutral-500">bekleyen onay</span>
-      </div>
-      <div className="mt-3 min-h-10 border-t border-neutral-100 pt-3 text-sm">
+      <div className="card-foot flex items-center justify-between gap-3 px-5 py-3 text-xs">
         {m.lastActivity ? (
-          <>
-            <div className="line-clamp-2 text-neutral-700">{m.lastActivity.text}</div>
-            <div className="mt-0.5 text-xs text-neutral-400">{ago(m.lastActivity.at)}</div>
-          </>
+          <span className="min-w-0 truncate text-soft">{m.lastActivity.text}</span>
         ) : (
-          <div className="text-neutral-400">Henüz aktivite yok.</div>
+          <span className="text-mute">Henüz bir iş yok</span>
         )}
+        <span className="shrink-0 text-mute">{m.lastActivity ? ago(m.lastActivity.at) : ""}</span>
       </div>
-      <Link href={m.href} className="mt-3 text-sm font-medium text-neutral-900 underline underline-offset-2">
-        {m.pending > 0 ? "Onayları gör" : "Aç"}
-      </Link>
-    </div>
+    </Link>
   );
 }

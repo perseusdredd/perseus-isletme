@@ -1,0 +1,25 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1920" height="1200">
+<defs>
+<filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="7" result="n"/>
+  <feDiffuseLighting in="n" surfaceScale="2.2" diffuseConstant="1.05" lighting-color="#ffffff" result="l">
+    <feDistantLight azimuth="235" elevation="52"/>
+  </feDiffuseLighting>
+  <feColorMatrix in="l" type="matrix" values="0.62 0 0 0 0  0.1 0 0 0 0  0.115 0 0 0 0  0 0 0 0 1"/>
+</filter>
+<filter id="folds" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.0009 0.0024" numOctaves="1" seed="11" result="f"/>
+  <feDiffuseLighting in="f" surfaceScale="190" diffuseConstant="1" lighting-color="#fff" result="fl">
+    <feDistantLight azimuth="210" elevation="35"/>
+  </feDiffuseLighting>
+  <feGaussianBlur in="fl" stdDeviation="14" result="fb"/><feColorMatrix in="fb" type="matrix" values="1.9 0 0 0 -0.32  1.9 0 0 0 -0.32  1.9 0 0 0 -0.32  0 0 0 0 1"/>
+</filter>
+<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></radialGradient>
+</defs>
+<g transform="rotate(-18 960 600)">
+<rect x="-400" y="-400" width="2720" height="2000" filter="url(#grain)"/>
+<rect x="-400" y="-400" width="2720" height="2000" filter="url(#folds)" style="mix-blend-mode:multiply"/>
+</g>
+<rect width="1920" height="1200" fill="url(#vig)"/>
+</svg></body></html>

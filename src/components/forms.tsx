@@ -3,38 +3,35 @@
 import { useActionState } from "react";
 import { login, register, saveBusiness, type FormState } from "@/lib/actions";
 
-const input =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
-const btn =
-  "w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-60";
+const btn = "btn btn-primary w-full !py-3 text-[15px]";
 
-function Field({ label, name, type = "text", required, defaultValue, textarea }: {
-  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; textarea?: boolean;
+function Field({ label, name, type = "text", required, defaultValue, textarea, placeholder }: {
+  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; textarea?: boolean; placeholder?: string;
 }) {
   return (
-    <label className="block space-y-1">
-      <span className="text-sm font-medium text-neutral-700">{label}</span>
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium">{label}</span>
       {textarea ? (
-        <textarea name={name} rows={3} defaultValue={defaultValue} className={input} />
+        <textarea name={name} rows={3} defaultValue={defaultValue} placeholder={placeholder} className="field resize-y" />
       ) : (
-        <input name={name} type={type} required={required} defaultValue={defaultValue} className={input} />
+        <input name={name} type={type} required={required} defaultValue={defaultValue} placeholder={placeholder} className="field" />
       )}
     </label>
   );
 }
 
 function Err({ s }: { s: FormState }) {
-  return s?.error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{s.error}</p> : null;
+  return s?.error ? <p role="alert" className="rounded-xl bg-red/10 px-3.5 py-2.5 text-sm text-red-ink">{s.error}</p> : null;
 }
 
 export function LoginForm() {
   const [s, a, pending] = useActionState(login, undefined);
   return (
     <form action={a} className="space-y-4">
-      <Field label="E-posta" name="email" type="email" required />
+      <Field label="E-posta" name="email" type="email" required placeholder="ornek@isletme.com" />
       <Field label="Şifre" name="password" type="password" required />
       <Err s={s} />
-      <button className={btn} disabled={pending}>{pending ? "Giriliyor..." : "Giriş yap"}</button>
+      <button className={btn} disabled={pending}>{pending ? "Giriliyor…" : "Giriş yap"}</button>
     </form>
   );
 }
@@ -43,12 +40,12 @@ export function RegisterForm({ inviteRequired = false }: { inviteRequired?: bool
   const [s, a, pending] = useActionState(register, undefined);
   return (
     <form action={a} className="space-y-4">
-      <Field label="Ad soyad" name="name" required />
-      <Field label="E-posta" name="email" type="email" required />
+      <Field label="Ad soyad" name="name" required placeholder="Ayşe Yılmaz" />
+      <Field label="E-posta" name="email" type="email" required placeholder="ornek@isletme.com" />
       <Field label="Şifre (en az 8 karakter)" name="password" type="password" required />
       {inviteRequired && <Field label="Davet kodu" name="code" required />}
       <Err s={s} />
-      <button className={btn} disabled={pending}>{pending ? "Kaydediliyor..." : "Kayıt ol"}</button>
+      <button className={btn} disabled={pending}>{pending ? "Kaydediliyor…" : "Kayıt ol"}</button>
     </form>
   );
 }
@@ -62,15 +59,15 @@ export function BusinessForm({ v = {} }: { v?: BusinessValues }) {
   const [s, a, pending] = useActionState(saveBusiness, undefined);
   return (
     <form action={a} className="space-y-4">
-      <Field label="İşletme adı" name="name" required defaultValue={v.name} />
+      <Field label="İşletme adı" name="name" required defaultValue={v.name} placeholder="Köşe Kafe" />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Kategori (örnek: kafe, kuaför)" name="category" required defaultValue={v.category} />
-        <Field label="Şehir" name="city" required defaultValue={v.city} />
+        <Field label="Kategori" name="category" required defaultValue={v.category} placeholder="kafe, kuaför, fırın" />
+        <Field label="Şehir" name="city" required defaultValue={v.city} placeholder="İstanbul" />
       </div>
-      <Field label="İşletme hakkında" name="description" textarea defaultValue={v.description ?? ""} />
-      <label className="block space-y-1">
-        <span className="text-sm font-medium text-neutral-700">Yanıt tonu</span>
-        <select name="tone" defaultValue={v.tone ?? "samimi"} className={input}>
+      <Field label="İşletme hakkında" name="description" textarea defaultValue={v.description ?? ""} placeholder="Mahalle kafesi, ev yapımı tatlılar, hafta sonu kahvaltı" />
+      <label className="block space-y-1.5">
+        <span className="text-sm font-medium">Yanıt tonu</span>
+        <select name="tone" defaultValue={v.tone ?? "samimi"} className="field">
           <option value="samimi">Samimi</option>
           <option value="resmi">Resmi</option>
           <option value="enerjik">Enerjik</option>
@@ -81,7 +78,7 @@ export function BusinessForm({ v = {} }: { v?: BusinessValues }) {
         <Field label="Web sitesi" name="website" defaultValue={v.website ?? ""} />
       </div>
       <Err s={s} />
-      <button className={btn} disabled={pending}>{pending ? "Kaydediliyor..." : "Kaydet"}</button>
+      <button className={btn} disabled={pending}>{pending ? "Kaydediliyor…" : "Kaydet"}</button>
     </form>
   );
 }

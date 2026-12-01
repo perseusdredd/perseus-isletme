@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
-import { Fraunces } from "next/font/google";
 import { SiteHeader, SiteFooter } from "@/components/marketing/chrome";
-
-const display = Fraunces({ variable: "--font-display", subsets: ["latin", "latin-ext"] });
+import { RevealRoot } from "@/components/marketing/motion";
 
 export const metadata: Metadata = {
-  title: "Perseus | Esnafın yapay zeka çırağı",
+  title: "Perseus | Esnafın yapay zekâ çırağı",
   description:
-    "Yorumlarınıza, sosyal medyanıza ve reklamlarınıza bakan yapay zeka çırağı. Önce izler, sonra hazırlar, güvendikçe yapar.",
+    "Yorumlarınıza, mesajlarınıza ve sosyal medyanıza bakan yapay zekâ çırağı. Önce izler, sonra hazırlar, güvendikçe yapar.",
 };
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${display.variable} mk-root`}>
+    <div className="bg-paper">
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />
+      <RevealRoot />
     </div>
   );
 }

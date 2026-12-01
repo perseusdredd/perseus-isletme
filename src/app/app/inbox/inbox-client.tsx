@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DraftPanel, type TaskInfo } from "./draft-panel";
+import { PageHead } from "@/components/app/ui";
 
 type Conv = {
   id: string;
@@ -29,10 +30,10 @@ const POLL_MS = 4000;
 const SEEN_KEY = "perseus-inbox-seen";
 
 const channelMeta = {
-  GOOGLE: { icon: "G", cls: "bg-blue-100 text-blue-700", name: "Google" },
-  INSTAGRAM: { icon: "IG", cls: "bg-pink-100 text-pink-700", name: "Instagram" },
-  WHATSAPP: { icon: "WA", cls: "bg-green-100 text-green-700", name: "WhatsApp" },
-  MOCK: { icon: "D", cls: "bg-neutral-200 text-neutral-700", name: "Demo" },
+  GOOGLE: { icon: "G", cls: "bg-[#e8f0fe] text-[#1a56c4]", name: "Google" },
+  INSTAGRAM: { icon: "IG", cls: "bg-[#fbe7ef] text-[#a11d55]", name: "Instagram" },
+  WHATSAPP: { icon: "WA", cls: "bg-ok-bg text-ok", name: "WhatsApp" },
+  MOCK: { icon: "D", cls: "bg-paper-2 text-soft", name: "Demo" },
 } as const;
 
 function loadSeen(): Record<string, string> {
@@ -51,7 +52,7 @@ function saveSeen(s: Record<string, string>) {
 function ChannelIcon({ c }: { c: Conv["channel"] }) {
   const m = channelMeta[c];
   return (
-    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${m.cls}`} title={m.name}>
+    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${m.cls}`} title={m.name}>
       {m.icon}
     </span>
   );
@@ -167,45 +168,54 @@ export function InboxClient() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-neutral-600">
-          {unreadCount > 0 ? `${unreadCount} okunmamış konuşma` : "Okunmamış konuşma yok"}
-        </span>
-        <button onClick={fake} className="ml-auto rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-100">
-          + Sahte mesaj üret
-        </button>
-      </div>
+    <div className="space-y-5">
+      <PageHead
+        kicker="Gelen kutusu"
+        title="Mesajlar ve yorumlar"
+        sub={unreadCount > 0 ? `${unreadCount} okunmamış konuşma var.` : "Okunmamış konuşma yok."}
+        actions={
+          <button onClick={fake} className="btn btn-ghost">
+            + Deneme mesajı üret
+          </button>
+        }
+      />
 
-      <div className="grid h-[calc(100dvh-11rem)] min-h-[420px] overflow-hidden rounded-lg border border-neutral-200 bg-white lg:grid-cols-[300px_1fr_300px]">
+      <div className="card grid h-[calc(100dvh-13rem)] min-h-[460px] overflow-hidden lg:h-[calc(100dvh-12rem)] lg:grid-cols-[300px_minmax(0,1fr)_340px]">
         {/* Sol: liste */}
-        <aside className={`min-h-0 overflow-y-auto border-neutral-200 lg:block lg:border-r ${activeId ? "hidden" : "block"}`}>
-          {!loaded && <p className="p-4 text-sm text-neutral-500">Yükleniyor...</p>}
+        <aside className={`min-h-0 overflow-y-auto border-line lg:block lg:border-r ${activeId ? "hidden" : "block"}`}>
+          {!loaded && <p className="p-5 text-sm text-soft">Yükleniyor…</p>}
           {loaded && convs.length === 0 && (
-            <p className="p-4 text-sm text-neutral-500">Henüz konuşma yok. &quot;Sahte mesaj üret&quot; ile deneyin.</p>
+            <div className="p-6">
+              <p className="font-medium">Henüz konuşma yok</p>
+              <p className="mt-1 text-sm text-soft">Kanal bağlayın ya da &quot;Deneme mesajı üret&quot; ile çırağı deneyin.</p>
+            </div>
           )}
-          <ul>
+          <ul className="p-2">
             {convs.map((c) => {
               const unread = isUnread(c);
+              const active = c.id === activeId;
               return (
                 <li key={c.id}>
                   <button
                     onClick={() => open(c.id)}
-                    className={`flex w-full items-start gap-3 border-b border-neutral-100 px-3 py-3 text-left hover:bg-neutral-50 ${c.id === activeId ? "bg-neutral-100" : ""}`}
+                    className={`flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors ${active ? "bg-paper ring-1 ring-line" : "hover:bg-paper/70"}`}
                   >
                     <ChannelIcon c={c.channel} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
-                        <span className={`truncate text-sm ${unread ? "font-bold" : "font-medium"}`}>{c.contactName}</span>
-                        <span className="shrink-0 text-xs text-neutral-400">{time(c.lastMessageAt)}</span>
+                        <span className={`truncate text-sm ${unread ? "font-semibold" : "font-medium"}`}>{c.contactName}</span>
+                        <span className="shrink-0 text-[11px] text-mute">{time(c.lastMessageAt)}</span>
                       </span>
-                      <span className="block truncate text-xs text-neutral-500">{c.subject ?? c.channelLabel}</span>
-                      <span className={`block truncate text-sm ${unread ? "text-neutral-900" : "text-neutral-500"}`}>
+                      <span className="block truncate text-xs text-soft">
+                        {c.rating != null ? `${"★".repeat(c.rating)} · ` : ""}
+                        {c.subject ?? c.channelLabel}
+                      </span>
+                      <span className={`mt-0.5 block truncate text-sm ${unread ? "text-ink" : "text-soft"}`}>
                         {c.lastDirection === "OUTBOUND" ? "Siz: " : ""}
                         {c.preview}
                       </span>
                     </span>
-                    {unread && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="okunmamış" />}
+                    {unread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-red" aria-label="okunmamış" />}
                   </button>
                 </li>
               );
@@ -216,57 +226,58 @@ export function InboxClient() {
         {/* Orta: sohbet */}
         <section className={`min-h-0 min-w-0 flex-col lg:flex ${activeId ? "flex" : "hidden"}`}>
           {!activeId ? (
-            <div className="flex flex-1 items-center justify-center p-6 text-sm text-neutral-500">Bir konuşma seçin</div>
+            <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+              <p className="font-medium">Bir konuşma seçin</p>
+              <p className="mt-1 text-sm text-soft">Mesaj ve çırağın taslağı burada açılır.</p>
+            </div>
           ) : (
             <>
-              <header className="flex items-center gap-2 border-b border-neutral-200 px-3 py-2">
-                <button onClick={() => setActiveId(null)} className="rounded-md px-2 py-1 text-sm hover:bg-neutral-100 lg:hidden">
-                  &larr; Geri
+              <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+                <button onClick={() => setActiveId(null)} className="btn btn-quiet !px-2.5 !py-1.5 lg:hidden" aria-label="Listeye dön">
+                  &larr;
                 </button>
                 {detail && <ChannelIcon c={detail.channel} />}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{detail?.contactName ?? "..."}</p>
-                  <p className="truncate text-xs text-neutral-500">{detail?.subject ?? detail?.channelLabel}</p>
+                  <p className="truncate text-[15px] font-semibold tracking-[-0.02em]">{detail?.contactName ?? "…"}</p>
+                  <p className="truncate text-xs text-soft">{detail?.subject ?? detail?.channelLabel}</p>
                 </div>
               </header>
-              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-neutral-50 p-3">
+              <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-paper/60 p-4">
                 {detail?.messages.map((m) => {
                   const out = m.direction === "OUTBOUND";
                   return (
                     <div key={m.id} className={`flex ${out ? "justify-end" : "justify-start"}`}>
-                      <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${out ? "bg-blue-600 text-white" : "border border-neutral-200 bg-white"}`}>
+                      <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[15px] ${out ? "rounded-br-md bg-bordo text-white" : "rounded-bl-md bg-white shadow-[0_0_0_1px_var(--line)]"}`}>
                         {m.rating != null && (
-                          <p className="mb-1 text-xs" aria-label={`${m.rating} yildiz`}>
+                          <p className="mb-1 text-xs text-red" aria-label={`${m.rating} yıldız`}>
                             {"★".repeat(m.rating)}
-                            {"☆".repeat(5 - m.rating)}
+                            <span className={out ? "text-white/30" : "text-paper-2"}>{"★".repeat(5 - m.rating)}</span>
                           </p>
                         )}
                         <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                        <p className={`mt-1 text-[10px] ${out ? "text-blue-100" : "text-neutral-400"}`}>{time(m.createdAt)}</p>
+                        <p className={`mt-1 text-[10px] ${out ? "text-white/60" : "text-mute"}`}>{time(m.createdAt)}</p>
                       </div>
                     </div>
                   );
                 })}
                 <div ref={endRef} />
               </div>
-              <div className="max-h-[45%] shrink-0 overflow-y-auto border-t border-neutral-200 bg-white p-3 lg:hidden">
+              <div className="max-h-[48%] shrink-0 overflow-y-auto border-t border-line bg-white p-4 lg:hidden">
                 <DraftPanel task={task} onDecided={onDecided} />
               </div>
-              <form onSubmit={send} className="border-t border-neutral-200 p-2">
-                {error && <p className="mb-1 text-xs text-red-600">{error}</p>}
+              <form onSubmit={send} className="border-t border-line bg-white p-3">
+                {error && <p className="mb-1.5 text-xs text-red-ink">{error}</p>}
                 <div className="flex gap-2">
                   <input
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    placeholder="Yanıt yazın..."
+                    placeholder="Yanıt yazın…"
                     maxLength={4000}
-                    className="min-w-0 flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                    aria-label="Yanıt"
+                    className="field min-w-0 flex-1 !rounded-full !py-2.5 !text-[15px]"
                   />
-                  <button
-                    disabled={sending || !text.trim()}
-                    className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-                  >
-                    Gonder
+                  <button disabled={sending || !text.trim()} className="btn btn-ink">
+                    Gönder
                   </button>
                 </div>
               </form>
@@ -274,14 +285,14 @@ export function InboxClient() {
           )}
         </section>
 
-        {/* Sağ: ajan taslak paneli */}
-        <aside className="hidden min-h-0 overflow-y-auto border-l border-neutral-200 p-4 lg:block">
+        {/* Sağ: çırak taslağı */}
+        <aside className="hidden min-h-0 overflow-y-auto border-l border-line bg-paper/40 p-5 lg:block">
           {activeId ? (
             <DraftPanel task={task} onDecided={onDecided} />
           ) : (
             <>
-              <h2 className="text-sm font-semibold">Ajan taslağı</h2>
-              <p className="mt-2 text-sm text-neutral-500">Bir konuşma seçin; ajanın hazırladığı taslak burada görünür.</p>
+              <h2 className="text-[15px] font-semibold tracking-[-0.02em]">Çırak taslağı</h2>
+              <p className="mt-2 text-sm text-soft">Bir konuşma seçin, çırağın hazırladığı taslak burada görünür.</p>
             </>
           )}
         </aside>

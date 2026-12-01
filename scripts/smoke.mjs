@@ -37,14 +37,14 @@ try {
   await page.goto(base + "/app/dashboard"); await shots(page, "dashboard");
   page.on("response", (r) => { if (r.status() >= 300 && !r.url().includes("_next")) console.log("  ", r.status(), r.url()); });
   await page.goto(base + "/app/inbox"); await page.waitForLoadState("networkidle");
-  await page.click("text=Sahte mesaj uret");
+  await page.click("text=Deneme mesajı üret");
   await page.waitForTimeout(3000);
   await page.reload(); await page.waitForLoadState("networkidle");
   const items = page.locator('main aside ul button');
   ok("mock mesaj geldi", (await items.count()) > 0, `liste=${await items.count()}`);
   await items.first().click(); await page.waitForTimeout(1500);
   await shots(page, "inbox");
-  const approve = page.locator("button:visible", { hasText: /Onayla ve gonder|Duzenle ve gonder|Yanit kutusuna al/ }).first();
+  const approve = page.locator("button:visible", { hasText: /Onayla ve gönder|Düzenle ve gönder|Yanıt kutusuna al/ }).first();
   ok("taslak uretildi", (await approve.count()) > 0);
   if (await approve.count()) { await approve.click(); await page.waitForTimeout(2500); ok("onaylandi", true); }
   for (const p of ["ciraklik", "rapor", "ayarlar"]) {
