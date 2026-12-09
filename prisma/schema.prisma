@@ -45,6 +45,14 @@ enum NoteOrigin {
   AI
   USER
 }
+enum AiKind {
+  DRAFT
+  MEMORY
+}
+enum KeySource {
+  SHARED
+  OWN
+}
 enum ApprovalStatus {
   PENDING
   APPROVED
@@ -71,6 +79,12 @@ model Business {
   tone        String   @default("samimi")
   phone       String?
   website     String?
+  /// Isletmeye ozel Claude API anahtari: AES-256-GCM ile sifreli (lib/crypto.ts). Bossa ortak anahtar.
+  aiKeyEnc       String?
+  aiKeyLast4     String?
+  aiKeySetAt     DateTime?
+  aiKeyCheckedAt DateTime?
+  aiKeyOk        Boolean?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   modules       Module[]
@@ -79,6 +93,7 @@ model Business {
   tasks         AgentTask[]
   reports       WeeklyReport[]
   contacts      Contact[]
+  aiUsage       AiUsage[]
 }
 
 model Module {
@@ -223,4 +238,21 @@ model ContactNote {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
   @@index([contactId, createdAt])
+}
+
+/// Her yapay zeka cagrisinin token kaydi (admin istatistikleri ve maliyet tahmini).
+model AiUsage {
+  id           String    @id @default(cuid())
+  businessId   String
+  business     Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind         AiKind
+  model        String
+  keySource    KeySource
+  inputTokens  Int       @default(0)
+  outputTokens Int       @default(0)
+  cacheRead    Int       @default(0)
+  cacheWrite   Int       @default(0)
+  createdAt    DateTime  @default(now())
+  @@index([businessId, createdAt])
+  @@index([createdAt])
 }

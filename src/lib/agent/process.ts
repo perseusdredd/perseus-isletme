@@ -77,6 +77,7 @@ export async function processInbound(messageId: string) {
     subject: conv.subject,
     thread,
     memory,
+    businessId: business.id,
   });
   // Kisi hafizasini arka planda guncelle; taslagi ve webhook yanitini bekletmez.
   void learnFromContact(contactId).catch((e) =>

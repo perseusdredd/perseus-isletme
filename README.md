@@ -19,6 +19,7 @@ Canlı adres: https://isletme.numanbayram.com
   Çok red ya da hata olursa seviye kendiliğinden bir basamak düşer.
 - **Kişi hafızası:** Çırak her kişinin yazışmalarından kısa tercih notları çıkarır (hitap, uzunluk, sevdikleri, istemedikleri) ve taslakları buna göre kişiselleştirir. Notlar Kişiler sayfasında görülür, düzenlenir ve silinir. Özel nitelikli kişisel veriler ile iletişim ve ödeme bilgileri not alınmaz.
 - **Haftalık rapor:** Gelen mesajlar, puan dağılımı, onay ve red sayıları.
+- **Yönetim paneli:** Yalnızca admin hesabının açabildiği `/yonetim` sayfası. Her işletmenin bu ayki mesaj, onay oranı, token kullanımı ve tahmini yapay zekâ maliyeti görünür. İşletmeye özel Claude API anahtarı girilebilir; anahtar denenip AES-256-GCM ile şifreli saklanır, girilmezse ortak anahtar kullanılır.
 - **Gizlilik ve veri silme sayfaları:** `/gizlilik` ve `/veri-silme`.
 
 ## Teknolojiler
@@ -78,7 +79,9 @@ Mimari: `Kanal → Konuşma → Mesaj`. Çırak kanalı bilmez; her kanal `src/l
 | `AUTH_SECRET`, `AUTH_TRUST_HOST` | Auth.js oturum ayarları |
 | `APP_URL` | Dışarıdan erişilen adres; OAuth dönüş adresleri bundan üretilir |
 | `SIGNUP_CODE` | Kayıt için davet kodu (boşsa kayıt açık) |
-| `ANTHROPIC_API_KEY` | Claude API anahtarı |
+| `ANTHROPIC_API_KEY` | Ortak Claude API anahtarı (işletmenin kendi anahtarı yoksa kullanılır) |
+| `ADMIN_EMAILS` | Yönetim paneline (`/yonetim`) girebilen e-postalar, virgülle ayrılır |
+| `DATA_ENCRYPTION_KEY` | Veritabanındaki gizli değerler için 32 baytlık anahtar (base64). Boşsa `AUTH_SECRET`'tan türetilir |
 | `WEBHOOK_SECRET` | Zamanlanmış işlerin ve webhook doğrulamasının ortak sırrı |
 | `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `INSTAGRAM_VERIFY_TOKEN` | Meta uygulaması (Instagram) |
 | `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | WhatsApp Cloud API webhook imzası ve doğrulaması |

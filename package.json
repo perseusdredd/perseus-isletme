@@ -11,7 +11,7 @@
     "db:migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
     "smoke": "node scripts/smoke.mjs",
-    "test": "tsx --test src/lib/apprenticeship.test.ts src/lib/connectors/connectors.test.ts src/lib/contacts.test.ts"
+    "test": "tsx --test src/lib/apprenticeship.test.ts src/lib/connectors/connectors.test.ts src/lib/contacts.test.ts src/lib/admin.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

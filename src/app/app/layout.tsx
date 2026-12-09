@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { Sidebar } from "@/components/sidebar";
+import { isAdminEmail } from "@/lib/admin-email";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -20,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         email={session.user.email ?? ""}
         pending={pending}
         level={business?.modules[0]?.level ?? 1}
+        admin={isAdminEmail(session.user.email)}
       />
       <main className="min-w-0 flex-1 px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-8">{children}</main>
     </div>

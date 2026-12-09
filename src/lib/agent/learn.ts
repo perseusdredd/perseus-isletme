@@ -1,8 +1,8 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { AGENT_MODEL } from "./draft";
+import { clientFor, recordUsage } from "./ai";
 
 /** Bir calismada en fazla eklenecek yeni not. */
 const MAX_NEW = 3;
@@ -72,11 +72,6 @@ export function sanitizeLearn(out: LearnOutput, existing: ExistingNote[]): Learn
 
 /** Kisinin yeni mesajlarindan ogrenir. Anahtar yoksa ya da yeni mesaj yoksa hicbir sey yapmaz. */
 export async function learnFromContact(contactId: string): Promise<{ added: number; removed: number } | null> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) {
-    console.warn("[hafiza] ANTHROPIC_API_KEY yok, öğrenme atlandı");
-    return null;
-  }
   const contact = await db.contact.findUnique({
     where: { id: contactId },
     include: { notes: { orderBy: { createdAt: "asc" } } },
@@ -97,14 +92,19 @@ export async function learnFromContact(contactId: string): Promise<{ added: numb
   if (contact.learnedUntil && lastInbound.at <= contact.learnedUntil) return null;
 
   const existing: ExistingNote[] = contact.notes.map((n) => ({ id: n.id, kind: n.kind, label: n.label, text: n.text, origin: n.origin }));
-  const client = new Anthropic({ apiKey: key });
-  const res = await client.messages.parse({
+  const ai = await clientFor(contact.businessId);
+  if (!ai) {
+    console.warn("[hafiza] API anahtarı yok, öğrenme atlandı");
+    return null;
+  }
+  const res = await ai.client.messages.parse({
     model: AGENT_MODEL,
     max_tokens: 2000,
     output_config: { effort: "low", format: zodOutputFormat(LearnSchema) },
     system: SYSTEM,
     messages: [{ role: "user", content: buildLearnPrompt(contact.displayName, existing, msgs) }],
   });
+  await recordUsage(contact.businessId, "MEMORY", AGENT_MODEL, ai.source, res.usage);
   // Ret ya da bozuk cikti: ogrenme atlanir, bir sonraki mesajda tekrar denenir.
   if (res.stop_reason === "refusal" || !res.parsed_output) {
     console.warn("[hafiza] çıktı alınamadı:", res.stop_reason);

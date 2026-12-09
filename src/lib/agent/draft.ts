@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { clientFor, recordUsage } from "./ai";
 
 export const AGENT_MODEL = "claude-sonnet-5-5";
 
@@ -11,6 +11,8 @@ export type DraftInput = {
   thread: { inbound: boolean; body: string; rating?: number | null }[];
   /** Kisi hafizasi (lib/contacts.ts memoryText). Bos olabilir. */
   memory?: string;
+  /** Anahtar secimi ve kullanim kaydi icin. */
+  businessId?: string;
 };
 
 export type DraftResult = { text: string; source: "claude" | "mock" };
@@ -92,16 +94,16 @@ function toMessages(i: DraftInput): { role: "user" | "assistant"; content: strin
 }
 
 export async function generateDraft(i: DraftInput): Promise<DraftResult> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return { text: mockDraft(i), source: "mock" };
+  const ai = await clientFor(i.businessId);
+  if (!ai) return { text: mockDraft(i), source: "mock" };
   try {
-    const client = new Anthropic({ apiKey: key });
-    const res = await client.messages.create({
+    const res = await ai.client.messages.create({
       model: AGENT_MODEL,
       max_tokens: 400,
       system: systemPrompt(i),
       messages: toMessages(i),
     });
+    await recordUsage(i.businessId, "DRAFT", AGENT_MODEL, ai.source, res.usage);
     const text = res.content
       .map((c) => (c.type === "text" ? c.text : ""))
       .join("")

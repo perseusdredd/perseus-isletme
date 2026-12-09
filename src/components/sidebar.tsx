@@ -15,6 +15,7 @@ const I = {
   people: "M7.5 9.5a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5ZM2.5 16.5c.4-2.6 2.4-4.3 5-4.3s4.6 1.7 5 4.3M13 4.3a2.6 2.6 0 0 1 0 5M14.6 12.4c1.6.5 2.7 2 2.9 4.1",
   report: "M4 17V9m4 8V5m4 12v-6m4 6V8",
   settings: "M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM10 2.5v2m0 11v2m7.5-7.5h-2m-11 0h-2m12.3-5.3-1.4 1.4m-7.8 7.8-1.4 1.4m0-10.6 1.4 1.4m7.8 7.8 1.4 1.4",
+  shield: "M10 2.5 4 5v4.5c0 3.7 2.6 6.9 6 8 3.4-1.1 6-4.3 6-8V5z",
   out: "M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3m5-3 3-3-3-3m3 3H8",
 };
 
@@ -43,7 +44,7 @@ function isActive(path: string, href: string) {
   return path.startsWith(href);
 }
 
-function Nav({ path, pending, onPick }: { path: string; pending: number; onPick?: () => void }) {
+function Nav({ path, pending, onPick, admin }: { path: string; pending: number; onPick?: () => void; admin?: boolean }) {
   return (
     <nav className="space-y-0.5">
       {items.map((i) => {
@@ -68,6 +69,16 @@ function Nav({ path, pending, onPick }: { path: string; pending: number; onPick?
           </Link>
         );
       })}
+      {admin && (
+        <Link
+          href="/yonetim"
+          onClick={onPick}
+          className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] text-white/75 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <Icon d={I.shield} />
+          <span className="flex-1">Yönetim</span>
+        </Link>
+      )}
     </nav>
   );
 }
@@ -98,7 +109,7 @@ function Logout() {
   );
 }
 
-export function Sidebar({ business, email, pending, level }: { business: string | null; email: string; pending: number; level: number }) {
+export function Sidebar({ business, email, pending, level, admin = false }: { business: string | null; email: string; pending: number; level: number; admin?: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -115,7 +126,7 @@ export function Sidebar({ business, email, pending, level }: { business: string 
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-black/25 to-black/55" />
           <div className="relative flex h-full flex-col">
             <div className="px-2 py-2.5"><Logo tone="light" href="/app" sub={sub} /></div>
-            <div className="mt-5 flex-1"><Nav path={path} pending={pending} /></div>
+            <div className="mt-5 flex-1"><Nav path={path} pending={pending} admin={admin} /></div>
             <LevelCard level={level} />
             <div className="mt-2"><Logout /></div>
           </div>
@@ -151,7 +162,7 @@ export function Sidebar({ business, email, pending, level }: { business: string 
                   <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="m3 3 8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                 </button>
               </div>
-              <div className="mt-5 flex-1"><Nav path={path} pending={pending} onPick={() => setOpen(false)} /></div>
+              <div className="mt-5 flex-1"><Nav path={path} pending={pending} admin={admin} onPick={() => setOpen(false)} /></div>
               <LevelCard level={level} />
               <div className="mt-2"><Logout /></div>
             </div>

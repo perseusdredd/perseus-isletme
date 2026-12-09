@@ -7,7 +7,8 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request }) {
       const loggedIn = !!auth?.user;
-      const onApp = request.nextUrl.pathname.startsWith("/app");
+      const p = request.nextUrl.pathname;
+      const onApp = p.startsWith("/app") || p === "/yonetim" || p.startsWith("/yonetim/");
       if (onApp) return loggedIn;
       if (loggedIn && ["/giris", "/kayit"].includes(request.nextUrl.pathname)) {
         return Response.redirect(new URL("/app", request.nextUrl));
