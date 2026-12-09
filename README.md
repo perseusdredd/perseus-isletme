@@ -1,75 +1,121 @@
-# Perseus
+# Perseus İşletme
 
-Yerel esnaf icin yapay zeka destekli yorum, mesaj ve sosyal medya yonetimi. Next.js (App Router) + Prisma + Postgres + Auth.js + Tailwind.
+Yerel işletmeler için yapay zekâ destekli yorum, mesaj ve sosyal medya yönetimi.
+
+Perseus, işletmeye gelen Instagram mesajlarını, WhatsApp mesajlarını ve Google yorumlarını tek bir gelen kutusunda toplar. Bir yapay zekâ "çırak" bu mesajlara yanıt taslağı hazırlar. Çırak işe "izleyen" olarak başlar; işletme sahibi taslakları onayladıkça daha fazla yetki kazanır.
+
+Canlı adres: https://isletme.numanbayram.com
+
+## Özellikler
+
+- **Gelen kutusu:** Instagram, WhatsApp ve Google yorumları tek ekranda, canlı güncellenir.
+- **Çırak taslakları:** Her gelen mesaj için işletmenin tonuna uygun bir yanıt taslağı (Claude API).
+- **Çıraklık seviyeleri:** Her modül (yorumlar, sosyal medya, reklam) kendi seviyesinde ilerler:
+  1. İzler: yalnızca öneri sunar, hiçbir şey göndermez.
+  2. Hazırlar: taslağı hazırlar, işletme onaylayınca gönderilir.
+  3. Yapar: kuralı belli işleri kendisi yapar, istisnaları işletmeye bırakır.
+  4. Yürütür: akışı yürütür, işletme haftalık raporu denetler.
+
+  Çok red ya da hata olursa seviye kendiliğinden bir basamak düşer.
+- **Kişi hafızası:** Çırak her kişinin yazışmalarından kısa tercih notları çıkarır (hitap, uzunluk, sevdikleri, istemedikleri) ve taslakları buna göre kişiselleştirir. Notlar Kişiler sayfasında görülür, düzenlenir ve silinir. Özel nitelikli kişisel veriler ile iletişim ve ödeme bilgileri not alınmaz.
+- **Haftalık rapor:** Gelen mesajlar, puan dağılımı, onay ve red sayıları.
+- **Gizlilik ve veri silme sayfaları:** `/gizlilik` ve `/veri-silme`.
+
+## Teknolojiler
+
+- Next.js (App Router), React, TypeScript
+- Prisma ve PostgreSQL
+- Auth.js (e-posta ve şifre, bcrypt)
+- Tailwind CSS
+- Anthropic Claude API (taslaklar ve kişi hafızası)
+- Meta Graph API (Instagram, WhatsApp Cloud API), Google Business Profile API
+- Docker Compose ve Caddy ile kendi sunucuda çalışır
 
 ## Kurulum
 
 ```bash
 npm install
-cp .env.example .env      # degerleri doldurun
-npm run db:local          # yerel Postgres (veya Neon DATABASE_URL)
+cp .env.example .env      # değerleri doldurun
+npm run db:local          # yerel Postgres (port 54329)
 npm run db:migrate
 npm run dev
-npm test
 ```
 
-Hicbir dis anahtar zorunlu degildir. `ANTHROPIC_API_KEY` yoksa ajan sahte yanit uretir; Instagram/Google anahtarlari yoksa kanallar mock modda calisir.
+Hiçbir dış anahtar zorunlu değildir. `ANTHROPIC_API_KEY` yoksa çırak sahte (kural tabanlı) taslak üretir ve kişi hafızası öğrenmez. Instagram, WhatsApp ve Google anahtarları yoksa kanallar deneme modunda çalışır; Gelen kutusundaki "Deneme mesajı üret" ile denenebilir.
+
+## Komutlar
+
+| Komut | Açıklama |
+| --- | --- |
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run build` | Prisma istemcisi ve üretim derlemesi |
+| `npm test` | Birim testleri (çıraklık kuralları, bağlayıcılar, kişi hafızası) |
+| `npm run smoke` | Uçtan uca duman testi (Playwright; uygulama `localhost:3100`'de çalışıyor olmalı) |
+| `npm run db:local` | Gömülü yerel PostgreSQL |
+| `npm run db:migrate` | Veritabanı geçişleri |
+
+## Klasör yapısı
+
+```
+prisma/                 Veritabanı şeması ve geçişler
+src/app/(marketing)/    Tanıtım, gizlilik ve veri silme sayfaları
+src/app/(auth)/         Giriş ve kayıt
+src/app/app/            Panel: Bugün, Gelen kutusu, Kişiler, Çıraklık, Haftalık rapor, Ayarlar
+src/app/api/            Gelen kutusu, kanal bağlama, webhook ve zamanlanmış işler
+src/lib/agent/          Taslak üretimi, kişi hafızası, haftalık rapor, iş akışı
+src/lib/connectors/     Kanal bağlayıcıları: mock, instagram, whatsapp, google
+src/lib/apprenticeship.ts  Çıraklık seviyesi kuralları
+scripts/                Yerel veritabanı, duman testi, yedekleme
+```
+
+Mimari: `Kanal → Konuşma → Mesaj`. Çırak kanalı bilmez; her kanal `src/lib/connectors/` altında bir bağlayıcıdır. Konuşmalar kişilere bağlanır, kişi notları `Contact` ve `ContactNote` tablolarında tutulur.
+
+## Ortam değişkenleri
+
+| Değişken | Anlamı |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL bağlantısı |
+| `AUTH_SECRET`, `AUTH_TRUST_HOST` | Auth.js oturum ayarları |
+| `APP_URL` | Dışarıdan erişilen adres; OAuth dönüş adresleri bundan üretilir |
+| `SIGNUP_CODE` | Kayıt için davet kodu (boşsa kayıt açık) |
+| `ANTHROPIC_API_KEY` | Claude API anahtarı |
+| `WEBHOOK_SECRET` | Zamanlanmış işlerin ve webhook doğrulamasının ortak sırrı |
+| `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `INSTAGRAM_VERIFY_TOKEN` | Meta uygulaması (Instagram) |
+| `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | WhatsApp Cloud API webhook imzası ve doğrulaması |
+| `GOOGLE_BUSINESS_CLIENT_ID`, `GOOGLE_BUSINESS_CLIENT_SECRET` | Google OAuth istemcisi |
+
+Gizli değerler yalnızca `.env` dosyasında durur ve depoya girmez.
 
 ## Kanallar
 
-Mimari: `Channel -> Conversation -> Message`. Ajan kanali bilmez; her kanal `src/lib/connectors/` altindaki bir baglayicidir (`mock`, `instagram`, `google`).
+### Instagram
 
-Ayarlar > "Kanallari bagla" bolumunde her kanalin durumu (Bagli / Bagli degil) gorunur. Uygulama anahtari yoksa "Mock modda" uyarisi cikar ve kanal demo olarak acilabilir.
+- OAuth dönüşü: `{APP_URL}/api/connect/instagram/callback`
+- Webhook: `{APP_URL}/api/webhooks/instagram` (GET ile `hub.challenge` doğrulaması, POST ile `X-Hub-Signature-256` imza kontrolü)
+- Bir konuşmaya kullanıcının son mesajından sonra 24 saat içinde yanıt verilebilir. Süre dolduysa gönderim reddedilir.
 
-| Ortam degiskeni | Anlami |
-| --- | --- |
-| `APP_URL` | Disaridan erisilen adres, OAuth donus adresleri bundan uretilir |
-| `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` | Meta uygulamasi |
-| `INSTAGRAM_VERIFY_TOKEN` | Webhook dogrulama jetonu (bos ise `WEBHOOK_SECRET`) |
-| `GOOGLE_BUSINESS_CLIENT_ID`, `GOOGLE_BUSINESS_CLIENT_SECRET` | Google OAuth istemcisi |
+Meta uygulama incelemesi:
 
-Adresler:
+1. developers.facebook.com'da "Business" türünde uygulama oluşturun ve "Instagram API with Instagram Login" ürününü ekleyin.
+2. İşletmenin Instagram hesabı profesyonel hesap olmalıdır. İnceleme öncesinde yalnızca uygulamada rolü olan (test kullanıcısı) hesaplar bağlanabilir.
+3. OAuth yönlendirme adresine ve webhook alanına yukarıdaki adresleri girin; `messages` alanına abone olun.
+4. İşletme doğrulamasını tamamlayın (Business Manager > Güvenlik Merkezi).
+5. App Review'da `instagram_business_basic` ve `instagram_business_manage_messages` izinlerini kullanımı gösteren ekran kayıtlarıyla isteyin.
+6. Gizlilik politikası, veri silme adresi ve uygulama simgesini ekleyip uygulamayı canlı moda alın.
 
-- Instagram OAuth donusu: `{APP_URL}/api/connect/instagram/callback`
-- Google OAuth donusu: `{APP_URL}/api/connect/google/callback`
-- Instagram webhook: `{APP_URL}/api/webhooks/instagram` (GET `hub.challenge` dogrulamasi, POST `X-Hub-Signature-256` imza kontrolu)
+### WhatsApp (Cloud API)
 
-Instagram kurali: bir konusmaya, kullanicinin son mesajindan sonra 24 saat icinde yanit verilebilir. Sure dolduysa gonderim reddedilir ve ajan hata olarak kaydeder.
+1. Meta uygulamasına WhatsApp ürününü ekleyin.
+2. Business Settings > System Users ile kalıcı erişim anahtarı üretin (`whatsapp_business_messaging`, `whatsapp_business_management`).
+3. Webhook: `{APP_URL}/api/webhooks/whatsapp`, `messages` alanına abone olun.
+4. Uygulamada Ayarlar > WhatsApp bölümüne Phone Number ID ve erişim anahtarını girin.
 
-## Meta (Instagram) app review adimlari
+Serbest metin yanıtı müşterinin son mesajından sonra 24 saat içinde gönderilebilir; sonrası için şablon mesaj gerekir.
 
-1. developers.facebook.com > Uygulama olustur > tur "Business". Instagram urununu ekleyin ("Instagram API with Instagram Login").
-2. Isletme Instagram hesabi Professional (Business veya Creator) olmali. Test icin hesabi uygulamada "Instagram Testers" olarak ekleyin; app review olmadan yalnizca rolu olan kullanicilar calisir.
-3. Uygulama ayarlarindan `INSTAGRAM_APP_ID` ve `INSTAGRAM_APP_SECRET` degerlerini alin.
-4. "OAuth redirect URI" alanina `{APP_URL}/api/connect/instagram/callback` ekleyin.
-5. Webhooks: callback URL `{APP_URL}/api/webhooks/instagram`, verify token `INSTAGRAM_VERIFY_TOKEN`; `messages` alanina abone olun.
-6. Business Verification: Business Manager > Guvenlik merkezi'nde isletme dogrulamasini tamamlayin (vergi levhasi, ticaret sicil vb.).
-7. App Review > izin isteyin: `instagram_business_basic`, `instagram_business_manage_messages`. Her izin icin kullanimi gosteren ekran kaydi (OAuth baglama, gelen mesaj, onayli yanit) ve aciklama yukleyin.
-8. Gizlilik politikasi adresi, veri silme adresi ve uygulama simgesi ekleyin; uygulamayi Live moda alin.
-9. Onaydan sonra baska isletmelerin hesaplari "Kanallari bagla" ile baglanabilir. Inceleme genelde birkac gun ile birkac hafta surer.
+### Google yorumları
 
-## Google Business Profile API erisim basvurusu
+Yorumlar webhook ile gelmez; `/api/cron/google-reviews` ucu (Bearer `WEBHOOK_SECRET`) sunucudaki zamanlanmış görevle 30 dakikada bir çağrılır. Gerçek bağlantı için Google Business Profile API erişim başvurusunun onaylanması gerekir. Onay sonrası OAuth dönüş adresi: `{APP_URL}/api/connect/google/callback`, kapsam: `https://www.googleapis.com/auth/business.manage`.
 
-1. console.cloud.google.com'da proje olusturun.
-2. Business Profile API erisimi basvuru formunu doldurun (GBP API contact form). Onaylanana kadar kota 0'dir; onay sonrasi kota gelir. Basvuruda dogrulanmis bir Business Profile'iniz ve isletme web siteniz olmali.
-3. Onay gelince su API'leri etkinlestirin: My Business Account Management API, My Business Business Information API, Google My Business API (yorumlar `v4` ucu).
-4. OAuth izin ekrani: kullanici turu External, kapsam `https://www.googleapis.com/auth/business.manage`. Bu kapsam hassastir; uretim icin Google dogrulamasi gerekir (gizlilik politikasi, alan adi dogrulama, kullanim videosu).
-5. Kimlik bilgileri > OAuth istemci kimligi (Web uygulamasi). Yetkili yonlendirme adresi: `{APP_URL}/api/connect/google/callback`.
-6. Istemci kimligi ve sirrini `GOOGLE_BUSINESS_CLIENT_ID` / `GOOGLE_BUSINESS_CLIENT_SECRET` olarak ayarlayin.
-7. Dogrulama bitene kadar yalnizca "Test users" listesindeki hesaplar baglanabilir.
+## Sunucuda çalıştırma
 
-Google yorumlari webhook ile gelmez; Ayarlar'daki "Yorumlari simdi cek" duzenli cagrilmali (Vercel Cron ile ayni islev eklenebilir). Yanitlanmis yorumlar ajana gonderilmez.
-
-## Guvenlik
-
-Gizli anahtarlar `.env` icinde kalir, repoya girmez. Kanal tokenlari veritabaninda saklanir; uretimde veritabani sifrelemesi veya alan duzeyinde sifreleme onerilir.
-
-## WhatsApp (Cloud API)
-
-1. developers.facebook.com > Uygulama olustur > "Business" > WhatsApp urunu ekleyin. Test numarasi hemen kullanilabilir; app review gerekmez.
-2. Business Settings > System Users ile kalici erisim anahtari uretin (`whatsapp_business_messaging`, `whatsapp_business_management`).
-3. Ortam degiskenleri: `WHATSAPP_APP_SECRET` (uygulama sirri, webhook imzasi), `WHATSAPP_VERIFY_TOKEN` (bos ise `WEBHOOK_SECRET`).
-4. Webhooks > WhatsApp: callback `{APP_URL}/api/webhooks/whatsapp`, verify token yukaridaki deger, `messages` alanina abone olun.
-5. Uygulamada Ayarlar > WhatsApp: Phone Number ID ve erisim anahtarini girin. Anahtar Graph API ile dogrulanir.
-
-Kural: serbest metin yaniti musterinin son mesajindan sonra 24 saat icinde gonderilebilir; sonrasi icin sablon mesaj gerekir (henuz yok).
+Uygulama Docker Compose ile PostgreSQL ve uygulama konteyneri olarak çalışır; Caddy otomatik HTTPS sağlar. Veritabanı geçişleri konteyner açılırken `prisma migrate deploy` ile uygulanır. `scripts/backup-db.sh` her gece veritabanı yedeği alır ve son 14 yedeği saklar.
