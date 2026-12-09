@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DraftPanel, type TaskInfo } from "./draft-panel";
 import { PageHead } from "@/components/app/ui";
@@ -24,7 +25,7 @@ type Msg = {
   rating: number | null;
   createdAt: string;
 };
-type Detail = { id: string; contactName: string; subject: string | null; channel: Conv["channel"]; channelLabel: string; messages: Msg[] };
+type Detail = { id: string; contactId?: string; noteCount?: number; contactName: string; subject: string | null; channel: Conv["channel"]; channelLabel: string; messages: Msg[] };
 
 const POLL_MS = 4000;
 const SEEN_KEY = "perseus-inbox-seen";
@@ -237,10 +238,15 @@ export function InboxClient() {
                   &larr;
                 </button>
                 {detail && <ChannelIcon c={detail.channel} />}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold tracking-[-0.02em]">{detail?.contactName ?? "…"}</p>
                   <p className="truncate text-xs text-soft">{detail?.subject ?? detail?.channelLabel}</p>
                 </div>
+                {detail?.contactId && (
+                  <Link href={`/app/kisiler?k=${detail.contactId}`} className="btn btn-ghost !px-3 !py-1.5 shrink-0 text-[13px]">
+                    Kişi kartı{detail.noteCount ? ` · ${detail.noteCount} not` : ""}
+                  </Link>
+                )}
               </header>
               <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-paper/60 p-4">
                 {detail?.messages.map((m) => {

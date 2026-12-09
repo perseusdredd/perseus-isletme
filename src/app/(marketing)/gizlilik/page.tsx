@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Gizlilik Politikası | Perseus İşl
 
 export default function GizlilikPage() {
   return (
-    <LegalPage title="Gizlilik Politikası" updated="18 Kasım 2026">
+    <LegalPage title="Gizlilik Politikası" updated="9 Aralık 2026">
       <p>
         Perseus İşletme, yerel işletmelerin yorum, mesaj ve sosyal medya yönetimine yardım eden yapay zekâ destekli bir
         hizmettir. Bu sayfa hangi verileri topladığımızı, neden kullandığımızı ve nasıl silebileceğinizi anlatır.
@@ -22,6 +22,11 @@ export default function GizlilikPage() {
         </li>
         <li>Kanal erişim anahtarları (token). Bunlar yalnızca sizin adınıza işlem yapmak için kullanılır.</li>
         <li>Ajanın hazırladığı taslaklar, onay kararlarınız ve haftalık raporlar.</li>
+        <li>
+          Kişi hafızası: işletmeye yazan kişilerin yazışmalarından çıkarılan kısa tercih notları (ör. &quot;kısa cevap
+          ister&quot;, &quot;kampanya mesajı istemiyor&quot;). Sağlık, din, siyasi görüş, etnik köken gibi özel nitelikli
+          kişisel veriler ile telefon, adres ve ödeme bilgileri bu notlara alınmaz.
+        </li>
       </ul>
 
       <h2>Verileri nasıl kullanıyoruz</h2>
@@ -45,6 +50,15 @@ export default function GizlilikPage() {
       <p>
         Veriler erişimi kısıtlı bir sunucuda, şifreli bağlantı (HTTPS) üzerinden işlenir. Hesabınız açık olduğu sürece
         saklanır; silme talebinde aşağıdaki süreler uygulanır.
+      </p>
+
+      <h2>Kişi hafızası</h2>
+      <p>
+        Ajan, bir kişiye daha uygun cevap verebilmek için o kişinin yazışmalarından kısa notlar çıkarır ve her notun
+        hangi mesaja dayandığını saklar. İşletme bu notları Kişiler sayfasında görür, düzeltir ya da siler; bir kişinin
+        tüm hafızası tek adımda silinebilir. Notlar yalnızca o işletmenin taslaklarında kullanılır, başka işletmelerle
+        paylaşılmaz. İşletmeye yazan biri kendisi hakkındaki notların silinmesini isterse işletme bunu Kişiler
+        sayfasından yapabilir ya da bize yazabilir.
       </p>
 
       <h2>Haklarınız ve veri silme</h2>

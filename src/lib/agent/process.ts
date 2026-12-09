@@ -4,6 +4,8 @@ import {
   clampLevel, evaluateLevel, levelName, planAction, type ChannelKind, type LevelDecision, type ModuleKind, type Outcome,
 } from "@/lib/apprenticeship";
 import { generateDraft } from "./draft";
+import { learnFromContact } from "./learn";
+import { ensureContactForConversation, memoryText, notesForContact } from "@/lib/contacts";
 
 /** Kanala gore hangi modulun ajani calisir. Reklam modulunde gelen mesaj yoktur. */
 export function moduleForChannel(c: ChannelKind): ModuleKind {
@@ -66,13 +68,20 @@ export async function processInbound(messageId: string) {
   const thread = conv.messages
     .filter((m) => m.createdAt <= msg.createdAt)
     .map((m) => ({ inbound: m.direction === "INBOUND", body: m.body, rating: m.rating }));
+  const contactId = await ensureContactForConversation(conv);
+  const memory = memoryText(await notesForContact(contactId));
   const { text, source } = await generateDraft({
     business,
     channel: channelType,
     contactName: conv.contactName,
     subject: conv.subject,
     thread,
+    memory,
   });
+  // Kisi hafizasini arka planda guncelle; taslagi ve webhook yanitini bekletmez.
+  void learnFromContact(contactId).catch((e) =>
+    console.error("[hafiza] öğrenme hatası:", e instanceof Error ? e.message : e),
+  );
 
   const plan = planAction(level, { channel: channelType, rating: msg.rating, body: msg.body });
   const srcNote = source === "claude" ? "Claude taslağı" : "Sahte taslak (API anahtarı yok)";

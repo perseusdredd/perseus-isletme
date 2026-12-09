@@ -9,6 +9,8 @@ export type DraftInput = {
   subject?: string | null;
   /** Eskiden yeniye; son gelen kayit cevaplanacak mesajdir. */
   thread: { inbound: boolean; body: string; rating?: number | null }[];
+  /** Kisi hafizasi (lib/contacts.ts memoryText). Bos olabilir. */
+  memory?: string;
 };
 
 export type DraftResult = { text: string; source: "claude" | "mock" };
@@ -67,6 +69,9 @@ function systemPrompt(i: DraftInput) {
     `Kanal: ${kanal}.`,
     "Kurallar: Türkçe yaz. Kısa tut (en fazla 4 cümle). Bilmediğin saat, fiyat, adres, kampanya gibi bilgileri UYDURMA; bilgi gerekiyorsa müşteriden ayrıntı iste veya işletmenin döneceğini söyle. Olumsuz yorumda özür dile ve çözüm için iletişime davet et. Sadece yanıt metnini yaz, açıklama veya tırnak ekleme.",
     b.phone ? `İşletme telefonu: ${b.phone}` : "",
+    i.memory
+      ? `Bu kişi hakkında daha önce öğrenilenler (cevabı buna göre kişiselleştir; hitap ve uzunluk tercihine uy, istemediği şeyi önerme; bilgileri kişiye sayıp dökme):\n${i.memory}`
+      : "",
   ]
     .filter(Boolean)
     .join("\n");

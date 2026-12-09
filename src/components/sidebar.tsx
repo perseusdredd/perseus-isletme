@@ -12,6 +12,7 @@ const I = {
   today: "M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1z",
   inbox: "M3 11h4l1.5 2.5h3L13 11h4M4.5 5h11L17 11v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z",
   ladder: "M6 3v14M14 3v14M6 6h8M6 10h8M6 14h8",
+  people: "M7.5 9.5a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5ZM2.5 16.5c.4-2.6 2.4-4.3 5-4.3s4.6 1.7 5 4.3M13 4.3a2.6 2.6 0 0 1 0 5M14.6 12.4c1.6.5 2.7 2 2.9 4.1",
   report: "M4 17V9m4 8V5m4 12v-6m4 6V8",
   settings: "M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM10 2.5v2m0 11v2m7.5-7.5h-2m-11 0h-2m12.3-5.3-1.4 1.4m-7.8 7.8-1.4 1.4m0-10.6 1.4 1.4m7.8 7.8 1.4 1.4",
   out: "M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3m5-3 3-3-3-3m3 3H8",
@@ -28,6 +29,7 @@ function Icon({ d }: { d: string }) {
 const items = [
   { href: "/app", label: "Bugün", icon: I.today },
   { href: "/app/gelen-kutusu", label: "Gelen kutusu", icon: I.inbox, badge: true },
+  { href: "/app/kisiler", label: "Kişiler", icon: I.people },
   { href: "/app/ciraklik", label: "Çıraklık", icon: I.ladder },
   { href: "/app/rapor", label: "Haftalık rapor", icon: I.report },
   { href: "/app/ayarlar", label: "Ayarlar", icon: I.settings },

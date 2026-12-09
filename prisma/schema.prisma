@@ -35,6 +35,16 @@ enum TaskStatus {
   DONE
   FAILED
 }
+enum NoteKind {
+  STYLE
+  LIKE
+  DISLIKE
+  CAUTION
+}
+enum NoteOrigin {
+  AI
+  USER
+}
 enum ApprovalStatus {
   PENDING
   APPROVED
@@ -68,6 +78,7 @@ model Business {
   conversations Conversation[]
   tasks         AgentTask[]
   reports       WeeklyReport[]
+  contacts      Contact[]
 }
 
 model Module {
@@ -106,6 +117,8 @@ model Conversation {
   channel      Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
   externalId   String?
   contactName  String
+  contactId    String?
+  contact      Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
   subject      String?
   lastMessageAt DateTime @default(now())
   createdAt    DateTime @default(now())
@@ -172,4 +185,42 @@ model WeeklyReport {
   reviewedAt DateTime?
   createdAt  DateTime @default(now())
   @@unique([businessId, weekStart])
+}
+
+/// Isletmeye yazan bir kisi. Kanal + kanal icindeki anahtar ile tekildir.
+model Contact {
+  id            String         @id @default(cuid())
+  businessId    String
+  business      Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  channelType   ChannelType
+  /// IG/WA: gonderenin kanal kimligi; Google/Demo: "ad:" + kucuk harf ad.
+  contactKey    String
+  displayName   String
+  /// Cirak en son hangi mesaja kadar ogrendi (tekrar islememek icin).
+  learnedUntil  DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  conversations Conversation[]
+  notes         ContactNote[]
+  @@unique([businessId, channelType, contactKey])
+  @@index([businessId, updatedAt])
+}
+
+/// Cirağin (ya da esnafin) bir kisi hakkinda tuttugu tek bilgi.
+model ContactNote {
+  id          String     @id @default(cuid())
+  contactId   String
+  contact     Contact    @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  kind        NoteKind
+  /// Yalnizca STYLE icin: "Hitap", "Uzunluk", "Emoji", "En iyi saat" gibi.
+  label       String?
+  text        String
+  origin      NoteOrigin @default(AI)
+  /// Notun dayandigi mesaj (kanit).
+  messageId   String?
+  /// Kisa kaynak: alinti ya da "3 kez istedi" gibi.
+  evidence    String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  @@index([contactId, createdAt])
 }

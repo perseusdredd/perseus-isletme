@@ -47,7 +47,7 @@ try {
   const approve = page.locator("button:visible", { hasText: /Onayla ve gönder|Düzenle ve gönder|Yanıt kutusuna al/ }).first();
   ok("taslak uretildi", (await approve.count()) > 0);
   if (await approve.count()) { await approve.click(); await page.waitForTimeout(2500); ok("onaylandi", true); }
-  for (const p of ["ciraklik", "rapor", "ayarlar"]) {
+  for (const p of ["kisiler", "ciraklik", "rapor", "ayarlar"]) {
     await page.goto(base + "/app/" + p); await page.waitForLoadState("networkidle");
     ok(`sayfa ${p}`, !(await page.locator("text=Application error").count()), page.url());
     await shots(page, p);
